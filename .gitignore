@@ -1,0 +1,7 @@
+# Practice folders created when running the tutorial from inside the repo
+my_bash_practice/
+sb_*/
+# Editor and OS clutter
+*.swp
+*~
+.DS_Store
