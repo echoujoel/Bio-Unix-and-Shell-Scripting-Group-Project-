@@ -1,0 +1,338 @@
+#!/usr/bin/env bash
+# ==============================================================================  # top banner line
+# bash_tutorial.sh - an interactive, offline tutorial for bash beginners          # script name and purpose
+# Course   : MSB7103 Bio-Unix and Shell Scripting (lecturer: Hakiimu Kawalya)     # course this was written for
+# Project  : Bio-Unix and Shell Scripting Group Project                           # project title
+# ------------------------------------------------------------------------------  # separator before member list
+# Group members (fill in before submission):                                      # member details section
+#   1. Name: <MEMBER 1 NAME>  Student No: <STUDENT NO>  Reg No: <REG NO>  Email: <EMAIL>  # member 1 placeholder
+#   2. Name: <MEMBER 2 NAME>  Student No: <STUDENT NO>  Reg No: <REG NO>  Email: <EMAIL>  # member 2 placeholder
+#   3. Name: <MEMBER 3 NAME>  Student No: <STUDENT NO>  Reg No: <REG NO>  Email: <EMAIL>  # member 3 placeholder
+# ------------------------------------------------------------------------------  # separator before usage
+# Usage    : bash bash_tutorial.sh   (or ./bash_tutorial.sh after chmod +x)       # how to start the tutorial
+# Needs    : bash 4+ and standard coreutils; no internet and no installs         # runtime requirements
+# ==============================================================================  # bottom banner line
+
+# ------------------------------------------------------------------------------  # section banner
+# SECTION 1: GLOBAL SETTINGS                                                      # section title
+# ------------------------------------------------------------------------------  # section banner
+
+WORKDIR=""                                                                        # absolute path of the learner's practice folder (set during setup)
+COMMAND_TIMEOUT=15                                                                # seconds a practice command may run before it is stopped
+
+if [[ -t 1 ]]; then                                                               # only use colours when printing to a real terminal
+    C_RESET=$'\e[0m'                                                              # code that switches colours off again
+    C_BOLD=$'\e[1m'                                                               # code for bold text
+    C_RED=$'\e[31m'                                                               # code for red text (errors)
+    C_GREEN=$'\e[32m'                                                             # code for green text (success)
+    C_YELLOW=$'\e[33m'                                                            # code for yellow text (hints)
+    C_CYAN=$'\e[36m'                                                              # code for cyan text (headings)
+else                                                                              # output is a pipe or file, e.g. in the smoke test
+    C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_CYAN=""           # use plain text with no colour codes
+fi                                                                                # end of colour set-up
+
+# ------------------------------------------------------------------------------  # section banner
+# SECTION 2: STATIC DATA (example file contents)                                  # section title
+# ------------------------------------------------------------------------------  # section banner
+
+# @@DATA@@                                                                        # marker: the animal and plant lists are inserted here
+
+# ------------------------------------------------------------------------------  # section banner
+# SECTION 3: OUTPUT AND INPUT HELPERS                                             # section title
+# ------------------------------------------------------------------------------  # section banner
+
+banner() {                                                                        # prints a framed heading; $1 = heading text
+    local text="$1"                                                               # keep the heading in a local variable
+    printf '\n%s%s%s\n' "$C_CYAN" "==============================================================" "$C_RESET"  # top rule
+    printf '%s  %s%s\n' "$C_BOLD" "$text" "$C_RESET"                              # heading text in bold
+    printf '%s%s%s\n' "$C_CYAN" "==============================================================" "$C_RESET"    # bottom rule
+}                                                                                 # end of banner
+
+info() {                                                                          # prints a normal message wrapped to the screen width
+    printf '%s\n' "$*" | fold -s -w 78                                            # fold breaks long lines at spaces
+}                                                                                 # end of info
+
+success_msg() {                                                                   # prints a green "well done" style message
+    printf '%s%s%s\n' "$C_GREEN" "$*" "$C_RESET"                                  # message in green
+}                                                                                 # end of success_msg
+
+hint_msg() {                                                                      # prints a yellow hint message
+    printf '%s%s%s\n' "$C_YELLOW" "$*" "$C_RESET"                                 # message in yellow
+}                                                                                 # end of hint_msg
+
+error_msg() {                                                                     # prints a friendly red error message
+    printf '%sOops: %s%s\n' "$C_RED" "$*" "$C_RESET"                              # every error starts with "Oops:"
+}                                                                                 # end of error_msg
+
+quit_tutorial() {                                                                 # says goodbye and ends the script cleanly
+    printf '\n'                                                                   # blank line for spacing
+    success_msg "Thanks for practising! Your files are still in: ${WORKDIR:-$PWD}"  # remind learner where their files are
+    success_msg "Goodbye and happy scripting."                                    # farewell line
+    exit 0                                                                        # leave with a success status
+}                                                                                 # end of quit_tutorial
+
+read_input() {                                                                    # shows a prompt and reads one line; $1 = prompt, $2 = variable name to fill
+    local prompt="$1"                                                             # the text to show before the cursor
+    local target="$2"                                                             # name of the caller's variable that receives the answer
+    local line=""                                                                 # holds the raw line typed by the learner
+    printf '%s' "$prompt"                                                         # print the prompt ourselves so it also shows when input is piped
+    if ! IFS= read -r line; then                                                  # read fails when input has ended (Ctrl+D or end of a pipe)
+        printf '\n'                                                               # finish the prompt line neatly
+        info "No more input was received, so the tutorial will close."           # explain why we are stopping
+        quit_tutorial                                                             # end cleanly instead of looping forever
+    fi                                                                            # end of end-of-input check
+    printf -v "$target" '%s' "$line"                                              # copy the answer into the caller's variable
+}                                                                                 # end of read_input
+
+squeeze_spaces() {                                                                # trims a string and collapses runs of spaces/tabs to one space
+    local text="$1"                                                               # the text to tidy up
+    text="${text//$'\t'/ }"                                                       # turn every tab into a space
+    while [[ "$text" == *"  "* ]]; do                                             # repeat while two spaces sit side by side
+        text="${text//  / }"                                                      # replace double spaces with single ones
+    done                                                                          # end of collapse loop
+    text="${text# }"                                                              # drop one leading space if present
+    text="${text% }"                                                              # drop one trailing space if present
+    printf '%s' "$text"                                                           # hand back the tidied text
+}                                                                                 # end of squeeze_spaces
+
+pause_for_enter() {                                                               # waits until the learner presses Enter
+    # shellcheck disable=SC2034  # "ignored" is filled indirectly by read_input via printf -v
+    local ignored=""                                                              # the typed text is not needed
+    read_input "Press Enter to continue... " ignored                              # wait for one line of input
+}                                                                                 # end of pause_for_enter
+
+# ------------------------------------------------------------------------------  # section banner
+# SECTION 4: PRACTICE FOLDER SET-UP (steps 1 and 2 of the brief)                  # section title
+# ------------------------------------------------------------------------------  # section banner
+
+create_example_files() {                                                          # silently makes the example files and folders that are missing
+    {                                                                             # group all commands so one redirect silences them all
+        [[ -e file1.txt ]] || touch file1.txt                                     # file1.txt: an empty file
+        [[ -s file2.txt ]] || printf '%s\n' "${ANIMALS[@]}" > file2.txt           # file2.txt: ten animals, one per line
+        [[ -s file3.txt ]] || printf '%s\n' "${PLANTS[@]}" > file3.txt            # file3.txt: ten plants, one per line
+        mkdir -p dir1                                                             # dir1: an empty sub-folder
+        mkdir -p dir2                                                             # dir2: a sub-folder that holds a copy of file3.txt
+        [[ -s dir2/file3.txt ]] || printf '%s\n' "${PLANTS[@]}" > dir2/file3.txt  # dir2/file3.txt: the same ten plants
+        chmod u+rw file1.txt file2.txt file3.txt dir2/file3.txt                   # undo any permission lessons that locked the owner out
+        chmod u+rwx dir1 dir2                                                     # make sure the owner can still enter both folders
+    } >/dev/null 2>&1                                                             # hide every message so the set-up is silent
+}                                                                                 # end of create_example_files
+
+setup_workdir() {                                                                 # asks for a folder name, creates it if needed and moves into it
+    local dir_name=""                                                             # the name typed by the learner
+    banner "Welcome to the Bash Beginner Tutorial"                                # greeting heading
+    info "This tutorial lets you practise real bash commands safely inside a folder of your own. First, choose a name for that practice folder."  # explain step 1
+    while true; do                                                                # keep asking until we get a usable name
+        read_input "Enter a name for your practice folder (e.g. my_bash_practice): " dir_name  # ask for the folder name
+        dir_name="$(squeeze_spaces "$dir_name")"                                  # ignore stray spaces around the name
+        if [[ -z "$dir_name" ]]; then                                             # nothing was typed
+            error_msg "The folder name cannot be empty. Please type a name."      # friendly error
+            continue                                                              # ask again
+        fi                                                                        # end of empty check
+        if [[ ! "$dir_name" =~ ^[A-Za-z0-9._-]+$ || "$dir_name" == "." || "$dir_name" == ".." ]]; then  # only simple names are allowed
+            error_msg "Please use only letters, numbers, dots, dashes or underscores (no spaces or slashes)."  # explain the rule
+            continue                                                              # ask again
+        fi                                                                        # end of character check
+        if [[ -e "$dir_name" && ! -d "$dir_name" ]]; then                         # a file (not a folder) already has that name
+            error_msg "'$dir_name' already exists as a file, not a folder. Please pick another name."  # explain the clash
+            continue                                                              # ask again
+        fi                                                                        # end of clash check
+        if ! mkdir -p -- "$dir_name" >/dev/null 2>&1; then                        # create the folder quietly if it is missing
+            error_msg "The folder '$dir_name' could not be created here. Please try another name."  # e.g. no write permission
+            continue                                                              # ask again
+        fi                                                                        # end of mkdir check
+        if ! cd -- "$dir_name" >/dev/null 2>&1; then                              # move into the folder
+            error_msg "Could not enter '$dir_name'. Please try another name."     # e.g. folder not executable
+            continue                                                              # ask again
+        fi                                                                        # end of cd check
+        break                                                                     # success: leave the loop
+    done                                                                          # end of name loop
+    WORKDIR="$PWD"                                                                # remember the absolute path for later
+    create_example_files                                                          # build the example files silently
+}                                                                                 # end of setup_workdir
+
+# ------------------------------------------------------------------------------  # section banner
+# SECTION 5: SAFE COMMAND EXECUTION ENGINE                                        # section title
+# ------------------------------------------------------------------------------  # section banner
+# How it works: the learner must type the command shown for the example. The     # design note, line 1
+# line is tidied and compared with the expected command; only a match is run.     # design note, line 2
+# It runs with "bash -c" in a subshell that starts in the practice folder, reads  # design note, line 3
+# no keyboard input (stdin is /dev/null) and is stopped after COMMAND_TIMEOUT s.  # design note, line 4
+# So a "cd" inside an example cannot move the tutorial itself, and a command      # design note, line 5
+# that waits for input can never freeze the lesson.                               # design note, line 6
+
+is_command_blocked() {                                                            # returns success (0) if a command looks dangerous; $1 = command
+    local cmd="$1"                                                                # the command to inspect
+    local pattern                                                                 # loop variable for the deny-list
+    local -a deny=('sudo' 'su ' 'rm -rf /' 'rm -rf ~' 'rm -rf *' 'mkfs' 'dd ' 'shutdown' 'reboot' ':(){' '> /dev/sd' 'chmod -R 000 /' 'curl ' 'wget ')  # risky fragments
+    for pattern in "${deny[@]}"; do                                               # check each risky fragment
+        if [[ "$cmd" == *"$pattern"* ]]; then                                     # fragment found anywhere in the command
+            return 0                                                              # yes, block it
+        fi                                                                        # end of fragment test
+    done                                                                          # end of deny-list loop
+    return 1                                                                      # nothing risky found
+}                                                                                 # end of is_command_blocked
+
+execute_command() {                                                               # runs one learner command safely and shows its output; $1 = command
+    local cmd="$1"                                                                # the command line to run
+    local status=0                                                                # exit status of the command
+    if is_command_blocked "$cmd"; then                                            # defence in depth: refuse risky commands
+        error_msg "That command is not allowed inside this tutorial, so it was not run."  # explain the refusal
+        return 1                                                                  # report failure to the caller
+    fi                                                                            # end of safety check
+    printf '%s--- output ---------------------------------------------%s\n' "$C_CYAN" "$C_RESET"  # top of the output frame
+    if command -v timeout >/dev/null 2>&1; then                                   # coreutils timeout is available
+        ( cd -- "$WORKDIR" && timeout "$COMMAND_TIMEOUT" bash -c "$cmd" </dev/null 2>&1 )  # run in practice folder, no stdin, with a time limit
+        status=$?                                                                 # remember how the command finished
+    else                                                                          # very old systems without timeout
+        ( cd -- "$WORKDIR" && bash -c "$cmd" </dev/null 2>&1 )                    # run without a time limit
+        status=$?                                                                 # remember how the command finished
+    fi                                                                            # end of runner choice
+    printf '%s--- end of output --------------------------------------%s\n' "$C_CYAN" "$C_RESET"  # bottom of the output frame
+    if [[ "$status" -eq 124 ]]; then                                              # 124 is what timeout returns when it stops a command
+        hint_msg "The command took too long and was stopped."                     # explain the timeout
+    elif [[ "$status" -ne 0 ]]; then                                              # any other non-zero status means an error
+        hint_msg "The command finished with exit status $status (non-zero usually means something went wrong; read any message above)."  # explain exit codes
+    else                                                                          # status 0 means success
+        success_msg "Command ran successfully (exit status 0)."                   # confirm success
+    fi                                                                            # end of status report
+    return 0                                                                      # the lesson can continue either way
+}                                                                                 # end of execute_command
+
+run_example() {                                                                   # teaches one example: $1 = example number, $2 = explanation, $3 = command to type
+    local number="$1"                                                             # which example this is (1, 2, ...)
+    local explanation="$2"                                                        # plain-English explanation of the example
+    local expected="$3"                                                           # the exact command the learner should type
+    local answer=""                                                               # what the learner actually types
+    local tidy_answer=""                                                          # the answer with spaces tidied
+    local tidy_expected                                                           # the expected command with spaces tidied
+    tidy_expected="$(squeeze_spaces "$expected")"                                 # tidy the expected command once
+    printf '\n%sExample %s%s\n' "$C_BOLD" "$number" "$C_RESET"                    # example heading
+    info "$explanation"                                                           # show the explanation
+    printf '\nType this command exactly: %s%s%s\n' "$C_GREEN" "$expected" "$C_RESET"  # show the command to type
+    hint_msg "(Other choices: 'hint' shows the command again, 'skip' moves on, 'back' returns to the command menu, 'quit' exits.)"  # list the escape words
+    while true; do                                                                # keep asking until a valid action happens
+        read_input "practice\$ " answer                                           # shell-like prompt for the command
+        tidy_answer="$(squeeze_spaces "$answer")"                                 # tidy spacing before comparing
+        case "$tidy_answer" in                                                    # check for empty input and control words first
+            "")                                                                   # nothing typed
+                error_msg "You did not type anything. Please type the command shown above."  # friendly error
+                continue ;;                                                       # ask again
+            hint|HINT)                                                            # learner wants to see the command again
+                hint_msg "Type exactly: $expected"                                # repeat the command
+                continue ;;                                                       # ask again
+            skip|SKIP)                                                            # learner wants to skip this example
+                hint_msg "Skipping example $number."                              # confirm the skip
+                return 0 ;;                                                       # carry on with the next example
+            back|BACK|b|B)                                                        # learner wants to leave the lesson
+                return 1 ;;                                                       # tell the lesson to stop
+            quit|QUIT|q|Q|exit)                                                   # learner wants to leave the tutorial
+                quit_tutorial ;;                                                  # exit cleanly
+        esac                                                                      # end of control-word check
+        if [[ "$tidy_answer" != "$tidy_expected" ]]; then                         # the typed command is different from the example
+            error_msg "That is not quite the command for this example."           # friendly error
+            hint_msg "Check spelling, spaces, dashes and quotes. Expected: $expected"  # show what to compare against
+            continue                                                              # ask again
+        fi                                                                        # end of comparison
+        execute_command "$answer"                                                 # run the matching command and show its output
+        return 0                                                                  # example finished
+    done                                                                          # end of input loop
+}                                                                                 # end of run_example
+
+lesson_intro() {                                                                  # opens a command lesson; $1 = command name, $2 = short overview
+    banner "Command: $1"                                                          # heading with the command name
+    info "$2"                                                                     # one-paragraph overview of the command
+}                                                                                 # end of lesson_intro
+
+lesson_outro() {                                                                  # closes a command lesson
+    printf '\n'                                                                   # spacing
+    success_msg "Lesson complete. Returning to the command menu."                 # tell the learner where they go next
+    pause_for_enter                                                               # let them read the output first
+}                                                                                 # end of lesson_outro
+
+# ------------------------------------------------------------------------------  # section banner
+# SECTION 6: MENUS                                                                # section title
+# ------------------------------------------------------------------------------  # section banner
+
+command_menu() {                                                                  # shows a topic's commands and runs the chosen lesson; $1 = title, $2 = prefix, rest = "cmd|description"
+    local title="$1"                                                              # topic title shown in the heading
+    local prefix="$2"                                                             # lesson function prefix, e.g. fs gives lesson_fs_pwd
+    shift 2                                                                       # the remaining arguments are the menu entries
+    local -a entries=("$@")                                                       # store the menu entries in an array
+    local count="${#entries[@]}"                                                  # how many commands this topic offers
+    local choice=""                                                               # the learner's menu choice
+    local i name desc func                                                        # loop index, command name, description, function name
+    while true; do                                                                # show the menu until the learner goes back or quits
+        create_example_files                                                      # silently restore any example file a lesson removed
+        banner "Topic: $title"                                                    # topic heading
+        info "Pick a command to learn:"                                           # instruction line
+        for i in "${!entries[@]}"; do                                             # walk through every menu entry
+            name="${entries[$i]%%|*}"                                             # text before the | is the command name
+            desc="${entries[$i]#*|}"                                              # text after the | is its description
+            printf '  %2d) %-9s - %s\n' "$((i + 1))" "$name" "$desc"              # print a numbered menu line
+        done                                                                      # end of menu loop
+        printf '   b) Back to the topic menu\n   q) Quit the tutorial\n'          # navigation choices
+        read_input "Type a number from 1 to $count, or b / q: " choice            # ask for a choice
+        choice="$(squeeze_spaces "$choice")"                                      # ignore stray spaces
+        case "$choice" in                                                         # decide what to do with the choice
+            b|B|back) return 0 ;;                                                 # go back to the topic menu
+            q|Q|quit) quit_tutorial ;;                                            # leave the tutorial
+            "") error_msg "You did not choose anything. Please type a number, b or q."; continue ;;  # empty input
+        esac                                                                      # end of navigation check
+        if [[ ! "$choice" =~ ^[0-9]+$ ]] || (( 10#$choice < 1 || 10#$choice > count )); then  # not a number in range
+            error_msg "'$choice' is not on the menu. Please type a number from 1 to $count, b or q."  # friendly error
+            continue                                                              # show the menu again
+        fi                                                                        # end of range check
+        name="${entries[$((10#$choice - 1))]%%|*}"                                # look up the chosen command name
+        func="lesson_${prefix}_${name}"                                           # build the lesson function name
+        if declare -F "$func" >/dev/null; then                                    # make sure the lesson exists
+            "$func"                                                               # run the lesson
+        else                                                                      # should never happen, but stay friendly
+            error_msg "Sorry, the lesson for '$name' is missing."                 # report the gap
+        fi                                                                        # end of lesson call
+    done                                                                          # end of command menu loop
+}                                                                                 # end of command_menu
+
+main_menu() {                                                                     # the top-level topic menu
+    local choice=""                                                               # the learner's topic choice
+    while true; do                                                                # loop until the learner quits
+        banner "Main menu: choose a topic"                                        # heading
+        info "Your practice folder is: $WORKDIR"                                  # remind them where commands run
+        printf '  1) The Linux file system and file paths\n'                      # topic A
+        printf '  2) Manipulating files and directories\n'                        # topic B
+        printf '  3) Text processing\n'                                           # topic C
+        printf '  4) File permissions\n'                                          # topic D
+        printf '  q) Quit the tutorial\n'                                         # quit option
+        read_input "Type 1, 2, 3 or 4 to pick a topic, or q to quit: " choice     # ask for a topic
+        choice="$(squeeze_spaces "$choice")"                                      # ignore stray spaces
+        case "$choice" in                                                         # act on the choice
+            1) topic_filesystem ;;                                                # open topic A
+            2) topic_manipulation ;;                                              # open topic B
+            3) topic_text ;;                                                      # open topic C
+            4) topic_permissions ;;                                               # open topic D
+            q|Q|quit|exit) quit_tutorial ;;                                       # leave the tutorial
+            "") error_msg "You did not choose anything. Please type 1, 2, 3, 4 or q." ;;  # empty input
+            *) error_msg "'$choice' is not a valid choice. Please type 1, 2, 3, 4 or q." ;;  # anything else
+        esac                                                                      # end of topic dispatch
+    done                                                                          # end of main menu loop
+}                                                                                 # end of main_menu
+
+# ------------------------------------------------------------------------------  # section banner
+# SECTION 7: TOPIC MODULES                                                        # section title
+# ------------------------------------------------------------------------------  # section banner
+
+# @@TOPIC_A@@                                                                     # marker: topic A (file system and paths)
+
+# @@TOPIC_B@@                                                                     # marker: topic B (manipulating files and directories)
+
+# @@TOPIC_C@@                                                                     # marker: topic C (text processing)
+
+# @@TOPIC_D@@                                                                     # marker: topic D (file permissions)
+
+# ------------------------------------------------------------------------------  # section banner
+# SECTION 8: PROGRAM START                                                        # section title
+# ------------------------------------------------------------------------------  # section banner
+
+trap 'printf "\n"; quit_tutorial' INT                                             # Ctrl+C ends the tutorial politely instead of crashing
+setup_workdir                                                                     # steps 1 and 2: practice folder and example files
+main_menu                                                                         # steps 3 to 6: menus and lessons
