@@ -463,7 +463,92 @@ lesson_mf_cat() {                                                               
     lesson_outro                                                                  # closing message
 }                                                                                 # end of lesson_mf_cat
 
-# @@TOPIC_C@@                                                                     # marker: topic C (text processing)
+topic_text() {                                                                    # entry function for the "Text processing" topic
+    local -a items=(                                                              # list of "command|description" entries
+        "grep|Finds lines that contain a pattern"                                 # menu entry 1
+        "head|Shows only the first lines of a file"                               # menu entry: head
+        "tail|Shows only the last lines of a file"                                # menu entry: tail
+        "wc|Counts lines, words and characters"                                   # menu entry 2
+        "sort|Puts lines in order and counts repeats"                             # menu entry 3
+        "cut|Pulls chosen columns out of each line"                               # menu entry 4
+        "tr|Swaps or deletes single characters"                                   # menu entry 5
+        "sed|Edits text as it flows past"                                         # menu entry 6
+        "awk|Handles columns, line numbers and totals"                            # menu entry 7
+    )                                                                             # end of the list
+    command_menu "Text processing" "tp" "${items[@]}"                             # show the menu and run the chosen lesson
+}                                                                                 # end of topic_text
+
+lesson_tp_grep() {                                                                # lesson for grep
+    lesson_intro "grep" "grep reads a file and prints only the lines that contain the text you are looking for. It is the quickest way to search through a long list. Options change how it matches or what it shows."  # overview
+    run_example 1 "Search file2.txt for every line containing the letter a. Only the matching animal names are printed." "grep a file2.txt" || return 0  # plain form
+    run_example 2 "Add -n to show line numbers and -i to ignore capital or small letters. Each result starts with its line number and a colon." "grep -n -i e file3.txt" || return 0  # options
+    run_example 3 "Use -c to print only how many lines matched, instead of the lines themselves. You will see a single number." "grep -c a file2.txt" || return 0  # count option
+    lesson_outro                                                                  # closing message
+}                                                                                 # end of lesson_tp_grep
+
+lesson_tp_wc() {                                                                  # lesson for wc
+    lesson_intro "wc" "wc stands for word count. It reports how many lines, words and characters a file holds. You can ask for just one of those numbers with an option."  # overview
+    run_example 1 "Run wc on its own to get three numbers (lines, words, bytes) followed by the file name." "wc file2.txt" || return 0  # plain form
+    run_example 2 "The -l option counts only lines. Since each animal sits on its own line, this tells you how many animals there are." "wc -l file2.txt" || return 0  # lines option
+    run_example 3 "Pipe (|) the output of grep into wc -l to count matches. The pipe hands grep's output straight to wc as its input." "grep a file3.txt | wc -l" || return 0  # pipe
+    lesson_outro                                                                  # closing message
+}                                                                                 # end of lesson_tp_wc
+
+lesson_tp_sort() {                                                                # lesson for sort and uniq
+    lesson_intro "sort" "sort prints the lines of a file in alphabetical order. Options reverse the order or sort numbers properly. Its partner uniq collapses repeated lines, but only when they sit next to each other, so we sort first."  # overview
+    run_example 1 "Sort the plant list alphabetically. The file itself is not changed, only the screen output is." "sort file3.txt" || return 0  # plain form
+    run_example 2 "Add -r to reverse the order, so the list runs from Z back to A." "sort -r file3.txt" || return 0  # reverse option
+    run_example 3 "Build a list with a repeat, sort it, then let uniq -c count each distinct line. The number in front is how often it appeared." "printf 'b\\na\\nb\\n' | sort | uniq -c" || return 0  # sort plus uniq
+    lesson_outro                                                                  # closing message
+}                                                                                 # end of lesson_tp_sort
+
+lesson_tp_cut() {                                                                 # lesson for cut
+    lesson_intro "cut" "cut slices a column out of every line. You tell it the character that separates the columns (the delimiter) and which field number you want. First we make a tiny comma-separated file to work on."  # overview
+    run_example 1 "Create pets.csv with two columns, then take field 1 with -f1. The -d, option says the columns are split by commas." "printf 'lion,cat\\nduck,bird\\n' > pets.csv && cut -d, -f1 pets.csv" || return 0  # field option
+    run_example 2 "Take the second column instead by asking for -f2. You should see cat and bird." "cut -d, -f2 pets.csv" || return 0  # second field
+    run_example 3 "With -c you pick characters by position instead. Here -c1-3 keeps the first three letters of each animal." "cut -c1-3 file2.txt" || return 0  # character option
+    lesson_outro                                                                  # closing message
+}                                                                                 # end of lesson_tp_cut
+
+lesson_tp_tr() {                                                                  # lesson for tr
+    lesson_intro "tr" "tr translates or deletes single characters. It only reads from standard input, never from a file name, so you feed it with < or with a pipe."  # overview
+    run_example 1 "Turn every small letter into a capital. The < sends file2.txt into tr as its input." "tr a-z A-Z < file2.txt" || return 0  # translate
+    run_example 2 "Use -d to delete characters. Here every vowel is removed from the plant names." "tr -d aeiou < file3.txt" || return 0  # delete option
+    run_example 3 "Use -s to squeeze a run of repeated letters into a single one. The pipe feeds a word with doubled letters into tr, and every run of e or o shrinks to one letter." "printf 'heeelloooo\n' | tr -s eo" || return 0  # squeeze option
+    lesson_outro                                                                  # closing message
+}                                                                                 # end of lesson_tp_tr
+
+lesson_tp_sed() {                                                                 # lesson for sed
+    lesson_intro "sed" "sed is a stream editor: it reads text, changes it by rules and prints the result. Its most famous rule is s/old/new/ which substitutes text. The original file stays untouched unless you use -i."  # overview
+    run_example 1 "Replace the letter a with a capital A. Without the g flag only the first a on each line changes." "sed 's/a/A/' file2.txt" || return 0  # basic substitution
+    run_example 2 "Add the g flag to change every a on a line, not just the first." "sed 's/a/A/g' file2.txt" || return 0  # global flag
+    run_example 3 "The -n option hides normal output, and 2,4p prints only lines 2 to 4. You see exactly three lines." "sed -n '2,4p' file3.txt" || return 0  # line range
+    run_example 4 "Copy the file first, then use -i to edit the copy in place and 1d to delete its line 1. wc -l then shows one line fewer." "cp file2.txt copy.txt && sed -i 1d copy.txt && wc -l copy.txt" || return 0  # in-place edit
+    lesson_outro                                                                  # closing message
+}                                                                                 # end of lesson_tp_sed
+
+lesson_tp_awk() {                                                                 # lesson for awk
+    lesson_intro "awk" "awk is a small programming language for text that is split into columns. Inside the curly braces you say what to do with each line, and it keeps track of line numbers (NR) and column counts (NF) for you."  # overview
+    run_example 1 "Print the line number NR next to the first column of each line. You get a numbered list of animals." "awk '{print NR, \$1}' file2.txt" || return 0  # NR and field
+    run_example 2 "Build a comma file, then use -F, to set the separator and print column 2. Here \$2 means the second column." "printf 'lion,cat\\nduck,bird\\n' > pets.csv && awk -F, '{print \$2}' pets.csv" || return 0  # custom separator
+    run_example 3 "An END block runs after the last line. Here NR holds the total line count, so it prints one number." "awk 'END{print NR}' file3.txt" || return 0  # END block
+    lesson_outro                                                                  # closing message
+}                                                                                 # end of lesson_tp_awk
+
+lesson_tp_head() {                                                                # lesson for the head command
+    lesson_intro "head" "head prints the top of a file and then stops. By default you get the first 10 lines, which makes it a handy way to peek at a big data file without flooding the screen."  # overview
+    run_example 1 "With no options head shows up to 10 lines. Our animal list has exactly 10, so here you see all of them." "head file2.txt" || return 0  # plain form
+    run_example 2 "The -n option chooses how many lines you want. This shows just the first 3 plants." "head -n 3 file3.txt" || return 0  # line count option
+    run_example 3 "head also works at the end of a pipe. Here sort puts the animals in order first, and head keeps only the first 2 of the sorted list." "sort file2.txt | head -n 2" || return 0  # pipe into head
+    lesson_outro                                                                  # wrap up the lesson
+}                                                                                 # end of lesson_tp_head
+
+lesson_tp_tail() {                                                                # lesson for the tail command
+    lesson_intro "tail" "tail is the mirror image of head: it prints the bottom of a file. It is often used to check the newest lines at the end of a log or results file."  # overview
+    run_example 1 "The -n 2 option prints only the last two animals in the file." "tail -n 2 file2.txt" || return 0  # last lines
+    run_example 2 "A plus sign changes the meaning: -n +8 means start at line 8 and print everything from there to the end, so you get lines 8, 9 and 10." "tail -n +8 file3.txt" || return 0  # start from a line
+    lesson_outro                                                                  # wrap up the lesson
+}                                                                                 # end of lesson_tp_tail
 
 # @@TOPIC_D@@                                                                     # marker: topic D (file permissions)
 
