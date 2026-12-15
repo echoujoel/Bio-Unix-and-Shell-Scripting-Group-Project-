@@ -402,7 +402,66 @@ lesson_fs_realpath() {                                                          
     lesson_outro                                                                  # closing message
 }                                                                                 # end of lesson_fs_realpath
 
-# @@TOPIC_B@@                                                                     # marker: topic B (manipulating files and directories)
+topic_manipulation() {                                                            # menu for the "Manipulating files and directories" topic
+    local -a items=(                                                              # list of "command|description" entries shown in the menu
+        "mkdir|Makes new folders, even several levels at once"                    # folder creation
+        "touch|Creates empty files (or refreshes their time stamp)"               # file creation
+        "cp|Copies files and folders"                                             # copying
+        "mv|Moves or renames files and folders"                                   # moving and renaming
+        "rm|Deletes files and folders (there is no undo!)"                        # deleting
+        "cat|Prints the contents of files on the screen"                          # viewing and joining files
+    )                                                                             # end of the item list
+    command_menu "Manipulating files and directories" "mf" "${items[@]}"          # show the menu and run the chosen lesson
+}                                                                                 # end of topic_manipulation
+
+lesson_mf_mkdir() {                                                               # lesson: mkdir
+    lesson_intro "mkdir" "mkdir (make directory) creates a new, empty folder. You give it the name of the folder as an argument. The -p option is handy because it also builds any missing parent folders and does not complain if the folder is already there."  # overview
+    run_example 1 "This makes a folder called reports inside your current working directory. The -p option keeps it quiet if the folder exists, and -v prints a line for each folder it creates." "mkdir -pv reports" || return 0  # plain use with flags
+    run_example 2 "Here we ask for a folder inside a folder inside a folder. Thanks to -p, mkdir builds projects, then week1 inside it, then data inside that, in one go." "mkdir -pv projects/week1/data" || return 0  # nested folders
+    run_example 3 "ls -R lists a folder and everything below it. You should see the nested folders you just made appear as a small family tree." "ls -R projects" || return 0  # check the result
+    lesson_outro                                                                  # closing message
+}                                                                                 # end of lesson_mf_mkdir
+
+lesson_mf_touch() {                                                               # lesson: touch
+    lesson_intro "touch" "touch creates a new empty file when the name does not exist yet. If the file already exists, it only updates the time stamp and leaves the contents alone. You can name many files in one command."  # overview
+    run_example 1 "This creates an empty file called notes.txt and then shows it in long format. Look at the size column: it says 0 because the file has nothing in it yet." "touch notes.txt && ls -l notes.txt" || return 0  # create one file
+    run_example 2 "Several names after touch means several files at once. The wildcard draft* in the ls part matches every name that starts with draft." "touch draft1.txt draft2.txt && ls draft*" || return 0  # create two files
+    run_example 3 "Brace expansion {1..3} is turned into 1 2 3 by bash before touch runs, so this makes log1.txt, log2.txt and log3.txt with very little typing." "touch log{1..3}.txt && ls log*.txt" || return 0  # brace expansion
+    lesson_outro                                                                  # closing message
+}                                                                                 # end of lesson_mf_touch
+
+lesson_mf_cp() {                                                                  # lesson: cp
+    lesson_intro "cp" "cp (copy) makes a duplicate of a file. The first argument is the source and the last one is the destination. The original stays exactly where it was. To copy a whole folder you need the -r (recursive) option."  # overview
+    run_example 1 "This copies file2.txt to a new file named animals_copy.txt. The -v option makes cp print an arrow line telling you what it did." "cp -v file2.txt animals_copy.txt" || return 0  # copy and rename
+    run_example 2 "First we make a folder called copies, then we copy every file whose name matches file*.txt into it. When the last argument is a folder, cp puts the copies inside it." "mkdir -p copies && cp -v file*.txt copies" || return 0  # copy many files into a folder
+    run_example 3 "With -r, cp walks through a folder and copies what is inside it. dir2/. means everything inside dir2, so its contents land in copies. Then ls shows the result." "cp -rv dir2/. copies && ls copies" || return 0  # recursive copy
+    lesson_outro                                                                  # closing message
+}                                                                                 # end of lesson_mf_cp
+
+lesson_mf_mv() {                                                                  # lesson: mv
+    lesson_intro "mv" "mv (move) takes a file or folder away from one place and puts it in another. When the destination is in the same folder, the result is simply a rename. Unlike cp, no duplicate is left behind."  # overview
+    run_example 1 "We first create a scratch file, then rename it with mv. The -v option prints the rename as old name -> new name, and old_name.txt no longer exists afterwards." "touch old_name.txt && mv -v old_name.txt new_name.txt" || return 0  # rename a file
+    run_example 2 "Now we move a file into a folder. Notice that mv with a folder as the last argument keeps the file name. The -v option reports where it went." "mkdir -p archive && mv -v new_name.txt archive" || return 0  # move into a folder
+    run_example 3 "A quick look inside the archive folder confirms that the file arrived there. Your original file1.txt, file2.txt and file3.txt were never touched." "ls -l archive" || return 0  # check the move
+    lesson_outro                                                                  # closing message
+}                                                                                 # end of lesson_mf_mv
+
+lesson_mf_rm() {                                                                  # lesson: rm
+    lesson_intro "rm" "rm (remove) deletes files for good: there is no recycle bin and no undo, so always double-check the name first. To delete a folder together with its contents you need -r (recursive). Here we only delete things we create ourselves."  # overview
+    run_example 1 "First we create a throw-away file so we have something safe to delete. The ls command proves that it exists." "touch old_notes.txt && ls old_notes.txt" || return 0  # make a victim file
+    run_example 2 "Now we delete it. The -v option makes rm say that it removed the file, which is a nice way to be sure of what happened." "rm -v old_notes.txt" || return 0  # delete the file
+    run_example 3 "We build a small folder with a file inside, and ls -R shows both. This is a safe folder to practise deleting." "mkdir -p junk && touch junk/a.txt && ls -R junk" || return 0  # make a victim folder
+    run_example 4 "A folder is not empty, so plain rm refuses. The -r option tells rm to go into the folder and delete everything, then the folder itself. -v lists each item removed." "rm -rv junk" || return 0  # delete the folder
+    lesson_outro                                                                  # closing message
+}                                                                                 # end of lesson_mf_rm
+
+lesson_mf_cat() {                                                                 # lesson: cat
+    lesson_intro "cat" "cat (concatenate) prints the contents of one or more files on the screen. Its output goes to stdout, so you can also redirect it into a new file with the > symbol. It is best for short files."  # overview
+    run_example 1 "This prints the whole of file3.txt, one plant name per line. Nothing is changed in the file; you just get to read it." "cat file3.txt" || return 0  # plain cat
+    run_example 2 "The -n option adds a line number in front of every line. This is useful when you want to talk about a particular line." "cat -n file2.txt" || return 0  # numbered lines
+    run_example 3 "Give cat two files and it prints them one after the other. Here the > redirect sends that joined text into a new file called both.txt instead of the screen, and wc -l counts its lines." "cat file2.txt file3.txt > both.txt && wc -l both.txt" || return 0  # join and redirect
+    lesson_outro                                                                  # closing message
+}                                                                                 # end of lesson_mf_cat
 
 # @@TOPIC_C@@                                                                     # marker: topic C (text processing)
 
