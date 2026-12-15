@@ -550,7 +550,62 @@ lesson_tp_tail() {                                                              
     lesson_outro                                                                  # wrap up the lesson
 }                                                                                 # end of lesson_tp_tail
 
-# @@TOPIC_D@@                                                                     # marker: topic D (file permissions)
+# ---------------------------------------------------------------------------   # section divider
+# Topic D: File permissions                                                     # topic name
+# ---------------------------------------------------------------------------   # section divider
+
+topic_permissions() {                                                           # entry function for the permissions topic
+    local -a items=(                                                            # list of "command|description" menu entries
+        "ls|Shows the permission letters of files and folders"                  # reading permissions
+        "chmod|Changes who may read, write or run a file"                       # changing permissions
+        "umask|Shows the default permissions of new files"                      # default permissions
+        "stat|Shows detailed information about one file"                        # detailed info
+        "id|Shows your user name and the groups you belong to"                  # users and groups
+    )                                                                           # end of the items list
+    command_menu "File permissions" "perm" "${items[@]}"                        # show the menu and run the chosen lesson
+}                                                                               # end of topic_permissions
+
+lesson_perm_ls() {                                                              # lesson: reading permissions with ls
+    lesson_intro "ls" "Every file has three sets of permissions: for its owner (user), for its group and for everybody else (others). Each set can allow r (read), w (write) and x (execute). The long listing ls -l prints them as ten characters at the start of each line. Note that changing owners with chown, or adding users with useradd and groupadd, needs administrator (root) rights, so we do not practise those here."   # overview
+    run_example 1 "The long format shows the permissions first. Read the line from the left: a dash means a normal file, then come three letters each for owner, group and others, followed by the owner and group names." "ls -l file2.txt" || return 0   # plain long listing
+    run_example 2 "For a folder, a plain ls -l would list its contents. Adding the d option (-ld) shows the folder itself instead, and its first character will be d for directory." "ls -ld dir1" || return 0   # directory itself
+    run_example 3 "Here we list both a file and a folder in one go. Compare their first characters and see how the folder usually has an x for owner, group and others." "ls -ld file2.txt dir2" || return 0   # compare file and folder
+    lesson_outro                                                                # close the lesson
+}                                                                               # end of lesson_perm_ls
+
+lesson_perm_chmod() {                                                           # lesson: chmod
+    lesson_intro "chmod" "The chmod command changes the permissions of a file. You can describe the change with letters (who: u, g, o or a; operator: +, - or =; permission: r, w, x) or with an octal number where r is 4, w is 2 and x is 1, added up for owner, group and others. Each example below first makes a practice copy called secret.txt so your real files stay untouched."   # overview
+    run_example 1 "The symbolic form u=rw,go= gives the owner read and write, and gives the group and others nothing. The listing afterwards should show rw------- at the start." "cp file2.txt secret.txt && chmod u=rw,go= secret.txt && ls -l secret.txt" || return 0   # symbolic with =
+    run_example 2 "Here the plus sign adds a permission. The letters g and o together add read-only access for the group and others, so you should see rw-r--r-- afterwards." "cp file2.txt secret.txt && chmod go+r secret.txt && ls -l secret.txt" || return 0   # symbolic with +
+    run_example 3 "Octal notation does the same job with three digits. 7 means 4+2+1 (rwx) and 5 means 4+1 (r-x), so 755 gives the owner everything and the others read and execute." "cp file2.txt secret.txt && chmod 755 secret.txt && ls -l secret.txt" || return 0   # octal 755
+    run_example 4 "Now 600 means the owner may read and write (4+2) while the group and others get nothing (0). It is a common choice for private files." "cp file2.txt secret.txt && chmod 600 secret.txt && ls -l secret.txt" || return 0   # octal 600
+    run_example 5 "A script needs the execute permission before you can run it. This creates a one-line script, adds x for the owner with u+x, then runs it with ./ in front of its name." "printf 'echo hello\n' > hi.sh && chmod u+x hi.sh && ./hi.sh" || return 0   # make a script executable
+    lesson_outro                                                                # close the lesson
+}                                                                               # end of lesson_perm_chmod
+
+lesson_perm_umask() {                                                           # lesson: umask
+    lesson_intro "umask" "When you create a new file, the system decides its starting permissions using a setting called the umask. It works as a mask that takes permissions away from the defaults. You can look at it without changing anything."   # overview
+    run_example 1 "Typing umask alone prints your current mask as a number, often 0022 or 0002. Those digits are the permissions that will be removed from new files." "umask" || return 0   # show the mask
+    run_example 2 "The -S option prints the same setting in readable letters, showing which permissions new files and folders may receive for user, group and other." "umask -S" || return 0   # symbolic umask
+    run_example 3 "A umask only lasts inside the shell where you set it, so this is safe to try. With 077 a new file is private, which you should see as rw------- in the listing." "umask 077 && rm -f mine.txt && touch mine.txt && ls -l mine.txt" || return 0   # new file with strict mask
+    lesson_outro                                                                # close the lesson
+}                                                                               # end of lesson_perm_umask
+
+lesson_perm_stat() {                                                            # lesson: stat
+    lesson_intro "stat" "The stat command prints everything the system knows about a file, including its size, owner, group and permissions. With the -c option you choose exactly which details to print, which is handy for checking permissions in both letter and number form."   # overview
+    run_example 1 "Plain stat gives a full report. Look for the Access line, which shows the permissions as an octal number and as letters, followed by the owner and group." "stat file2.txt" || return 0   # full report
+    run_example 2 "The -c option takes a format. Here %A is the permissions in letters, %a is the octal number and %n is the file name, so you get one tidy line." "stat -c '%A %a %n' file2.txt" || return 0   # permissions letters and octal
+    run_example 3 "Other format codes show who owns the file: %U is the owner name and %G is the group name." "stat -c '%U %G %n' file2.txt" || return 0   # owner and group
+    lesson_outro                                                                # close the lesson
+}                                                                               # end of lesson_perm_stat
+
+lesson_perm_id() {                                                              # lesson: id
+    lesson_intro "id" "Permissions are given to the owner, to a group and to others, so it helps to know who you are. The id command shows your user name and the groups you belong to. Creating users and groups (useradd, groupadd) needs administrator rights, so here we only look at your own account."   # overview
+    run_example 1 "Plain id prints your user number and name, your main group, and every group you are a member of." "id" || return 0   # full identity
+    run_example 2 "With the -gn options, id prints just the name of your main group, which is the group given to files you create." "id -gn" || return 0   # group name only
+    run_example 3 "The groups command lists the names of all groups you belong to. Any of them can be the group in the middle set of permission letters." "groups" || return 0   # list groups
+    lesson_outro                                                                # close the lesson
+}                                                                               # end of lesson_perm_id
 
 # ------------------------------------------------------------------------------  # section banner
 # SECTION 8: PROGRAM START                                                        # section title
