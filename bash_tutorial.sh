@@ -35,7 +35,31 @@ fi                                                                              
 # SECTION 2: STATIC DATA (example file contents)                                  # section title
 # ------------------------------------------------------------------------------  # section banner
 
-# @@DATA@@                                                                        # marker: the animal and plant lists are inserted here
+# Static data: contents of the example files              # (full-line comments are fine)
+ANIMALS=(              # ten animal names written into file2.txt
+    "lion"             # a big cat
+    "monkey"           # a tree-climbing primate
+    "zebra"            # a striped horse relative
+    "giraffe"          # the tallest land animal
+    "hippo"            # a large river mammal
+    "elephant"         # the largest land mammal
+    "rabbit"           # a small long-eared animal
+    "camel"            # a desert animal with a hump
+    "otter"            # a playful water mammal
+    "parrot"           # a colourful talking bird
+)                      # end of ANIMALS
+PLANTS=(               # ten plant names written into file3.txt
+    "maize"            # corn, a major East African staple
+    "cassava"          # a starchy root crop
+    "sorghum"          # a drought-tolerant grain
+    "millet"           # a small-seeded cereal grain
+    "banana"           # a key East African highland crop
+    "coffee"           # a major East African cash crop
+    "tea"              # a leafy cash crop grown in highlands
+    "sugarcane"        # a tall grass used for sugar
+    "yam"              # a tropical tuber crop
+    "mango"            # a sweet tropical fruit tree
+)                      # end of PLANTS
 
 # ------------------------------------------------------------------------------  # section banner
 # SECTION 3: OUTPUT AND INPUT HELPERS                                             # section title
