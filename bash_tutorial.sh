@@ -345,7 +345,62 @@ main_menu() {                                                                   
 # SECTION 7: TOPIC MODULES                                                        # section title
 # ------------------------------------------------------------------------------  # section banner
 
-# @@TOPIC_A@@                                                                     # marker: topic A (file system and paths)
+topic_filesystem() {                                                              # entry point for the file system and paths topic
+    local -a items=(                                                              # list of "command|description" entries for the menu
+        "pwd|Shows the folder you are standing in right now"                      # menu entry 1
+        "ls|Lists the files and folders inside a folder"                          # menu entry 2
+        "cd|Moves you into another folder"                                        # menu entry 3
+        "find|Searches folders for files by name or type"                         # menu entry 4
+        "realpath|Turns a short path into a full absolute path"                   # menu entry 5
+    )                                                                             # end of the list
+    command_menu "The Linux file system and file paths" "fs" "${items[@]}"        # show the command menu for this topic
+}                                                                                 # end of topic_filesystem
+
+lesson_fs_pwd() {                                                                 # lesson: pwd
+    lesson_intro "pwd" "Linux keeps you inside one folder at a time, called the current working directory. The pwd command prints the full address of that folder, starting from the root (/). It is the quickest way to answer the question: where am I?"  # overview
+    run_example 1 "Type pwd on its own. The output is an absolute path: it starts with / and lists every folder from the root down to your practice folder." "pwd" || return 0  # plain form
+    run_example 2 "Now move into dir2 and ask again. The && means run the second command only if the first one worked. Notice the path has grown by /dir2." "cd dir2 && pwd" || return 0  # cd then pwd
+    run_example 3 "The -P option prints the true physical location, with any shortcut links (symlinks) resolved. Here it will normally match plain pwd." "pwd -P" || return 0  # flag example
+    lesson_outro                                                                  # closing message
+}                                                                                 # end of lesson_fs_pwd
+
+lesson_fs_ls() {                                                                  # lesson: ls
+    lesson_intro "ls" "ls shows what is inside a folder. With no argument it looks at the current folder, but you can give it a path to peek into another one. Options such as -l, -a and -h change how much detail you get."  # overview
+    run_example 1 "Plain ls lists the names in your current folder. You should see file1.txt, file2.txt, file3.txt, dir1 and dir2." "ls" || return 0  # plain form
+    run_example 2 "The -l option gives the long format: permissions, owner, group, size and date for each item. The first letter of each line is d for a folder and - for a file." "ls -l" || return 0  # long format
+    run_example 3 "Files whose names start with a dot are hidden. Add -a to show all of them, including the special entries . (here) and .. (the parent folder)." "ls -a" || return 0  # hidden files
+    run_example 4 "You can give ls a relative path. This lists what is inside dir2 without moving there, and -1 prints one name per line." "ls -1 dir2" || return 0  # relative path
+    run_example 5 "An absolute path works from anywhere. Here you peek at the root directory / and see top-level folders such as bin, etc and home." "ls /" || return 0  # absolute path
+    lesson_outro                                                                  # closing message
+}                                                                                 # end of lesson_fs_ls
+
+lesson_fs_cd() {                                                                  # lesson: cd
+    lesson_intro "cd" "cd changes your current working directory. Give it a relative path (from where you are) or an absolute path (from the root). Special shortcuts help: .. is the parent directory, ~ is your home directory, and cd on its own also goes home. cd prints nothing by itself, so each example adds pwd or ls to prove it worked."  # overview
+    run_example 1 "A relative path starts from where you are. This enters dir1, then pwd shows the new location." "cd dir1 && pwd" || return 0  # relative cd
+    run_example 2 "Two dots mean the parent directory. Go into dir2 and straight back up, and pwd confirms you are back in the practice folder." "cd dir2 && cd .. && pwd" || return 0  # parent shortcut
+    run_example 3 "The tilde ~ is a shortcut for your home directory, wherever you currently are." "cd ~ && pwd" || return 0  # home shortcut
+    run_example 4 "An absolute path starts with / and works from any folder. After jumping to the root, ls -1 lists its top-level folders (head keeps the first five)." "cd / && ls -1 | head -5" || return 0  # absolute path with flag
+    run_example 5 "Move into dir2 and list it in long format to see the file inside." "cd dir2 && ls -l" || return 0  # cd with ls flag
+    lesson_outro                                                                  # closing message
+}                                                                                 # end of lesson_fs_cd
+
+lesson_fs_find() {                                                                # lesson: find
+    lesson_intro "find" "find walks through a folder and every folder below it, printing the paths that match your tests. You tell it where to start, then add tests such as -name or -type. It is great when you forget where a file is stored."  # overview
+    run_example 1 "Start at . (the current folder) and list everything below it. Each line is a relative path." "find ." || return 0  # plain form
+    run_example 2 "-name matches file names. Quote the pattern so the shell does not expand it first. This finds every .txt file, including the one inside dir2." "find . -name '*.txt'" || return 0  # name test
+    run_example 3 "-type d keeps only directories (folders). Use -type f instead to see only regular files." "find . -type d" || return 0  # type test
+    run_example 4 "-iname ignores upper and lower case, so FILE2 still matches file2.txt." "find . -iname 'FILE2*'" || return 0  # case-insensitive
+    run_example 5 "-empty finds files or folders with nothing in them. You should see file1.txt and dir1." "find . -empty" || return 0  # empty test
+    lesson_outro                                                                  # closing message
+}                                                                                 # end of lesson_fs_find
+
+lesson_fs_realpath() {                                                            # lesson: realpath
+    lesson_intro "realpath" "realpath takes a path and prints its full absolute form, with shortcuts like . and .. tidied away. It is handy for seeing exactly where a relative path really points."  # overview
+    run_example 1 "Give it a relative path. It prints the absolute path, starting from / and ending in file2.txt." "realpath file2.txt" || return 0  # relative to absolute
+    run_example 2 "Going into dir1 and back out with .. cancels out, so the result is just your practice folder as an absolute path." "realpath dir1/.." || return 0  # dotdot cleaned
+    run_example 3 "The -e option makes realpath complain if the path does not exist, which doubles as a quick existence check." "realpath -e dir2/file3.txt" || return 0  # flag example
+    lesson_outro                                                                  # closing message
+}                                                                                 # end of lesson_fs_realpath
 
 # @@TOPIC_B@@                                                                     # marker: topic B (manipulating files and directories)
 
