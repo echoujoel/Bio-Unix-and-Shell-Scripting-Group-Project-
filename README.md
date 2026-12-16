@@ -10,7 +10,7 @@
 |----------------|----------------|------------------|----------------|
 | Echou Joel | 2600723457 | 2026/HD07/23457U | <to fill in> |
 | Torach Calvin Richie | 2600723501 | 2026/HD07/23501U | <to fill in> |
-| <to fill in>   | <to fill in>   | <to fill in>     | <to fill in>   |
+| Barasa Polly | 2600723454 | 2026/HD07/23454U | <to fill in> |
 
 The same details must also be filled in the header comment at the top of `bash_tutorial.sh`.
 

@@ -7,7 +7,7 @@
 # Group members (fill in before submission):                                      # member details section
 #   1. Name: Echou Joel  Student No: 2600723457  Reg No: 2026/HD07/23457U  Email: <EMAIL>  # member 1 details
 #   2. Name: Torach Calvin Richie  Student No: 2600723501  Reg No: 2026/HD07/23501U  Email: <EMAIL>  # member 2 details
-#   3. Name: <MEMBER 3 NAME>  Student No: <STUDENT NO>  Reg No: <REG NO>  Email: <EMAIL>  # member 3 placeholder
+#   3. Name: Barasa Polly  Student No: 2600723454  Reg No: 2026/HD07/23454U  Email: <EMAIL>  # member 3 details
 # ------------------------------------------------------------------------------  # separator before usage
 # Usage    : bash bash_tutorial.sh   (or ./bash_tutorial.sh after chmod +x)       # how to start the tutorial
 # Needs    : bash 4+ and standard coreutils; no internet and no installs         # runtime requirements
