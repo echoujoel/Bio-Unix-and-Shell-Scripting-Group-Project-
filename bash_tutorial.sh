@@ -518,6 +518,11 @@ lesson_mf_mkdir() {                                                             
     run_example 1 "This makes a folder called reports inside your current working directory. The -p option keeps it quiet if the folder exists, and -v prints a line for each folder it creates." "mkdir -pv reports" || return 0  # plain use with flags
     run_example 2 "Here we ask for a folder inside a folder inside a folder. Thanks to -p, mkdir builds projects, then week1 inside it, then data inside that, in one go." "mkdir -pv projects/week1/data" || return 0  # nested folders
     run_example 3 "ls -R lists a folder and everything below it. You should see the nested folders you just made appear as a small family tree." "ls -R projects" || return 0  # check the result
+    run_example 4 "Running the same -p command again is harmless: the folders already exist, so mkdir stays silent and ls just shows the same tree. Without -p you would get an error." "mkdir -p projects/week1/data && ls -R projects" || return 0  # re-run safely
+    quiz_intro                                                                    # quick check
+    quiz_question 1 "What does the -p option do for mkdir?" "It asks you before making the folder" "It makes missing parent folders and stays quiet if the folder exists" "It prints the folder contents" "b" "With -p, mkdir builds the whole path in one go and does not complain when something is already there." || return 0   # question 1
+    quiz_question 2 "What would mkdir -p a/b/c do if none of a, b or c exist?" "Fail with an error" "Create only the folder a" "Create a, then b inside it, then c inside b" "c" "-p creates every missing level of the path, from the outside in." || return 0   # question 2
+    lesson_keypoints "mkdir makes empty folders; give it the name as an argument." "Use -p for nested folders; it never complains if they exist." "Add -v to see what was created."   # things to remember
     lesson_outro                                                                  # closing message
 }                                                                                 # end of lesson_mf_mkdir
 
@@ -526,6 +531,11 @@ lesson_mf_touch() {                                                             
     run_example 1 "This creates an empty file called notes.txt and then shows it in long format. Look at the size column: it says 0 because the file has nothing in it yet." "touch notes.txt && ls -l notes.txt" || return 0  # create one file
     run_example 2 "Several names after touch means several files at once. The wildcard draft* in the ls part matches every name that starts with draft." "touch draft1.txt draft2.txt && ls draft*" || return 0  # create two files
     run_example 3 "Brace expansion {1..3} is turned into 1 2 3 by bash before touch runs, so this makes log1.txt, log2.txt and log3.txt with very little typing." "touch log{1..3}.txt && ls log*.txt" || return 0  # brace expansion
+    run_example 4 "Because notes.txt already exists, touch only changes its time. The --time-style=full-iso option makes ls -l show the full date and time so you can see it update. Run the lesson again and the time moves forward." "touch notes.txt && ls -l --time-style=full-iso notes.txt" || return 0  # touch an existing file
+    quiz_intro                                                                    # quick check
+    quiz_question 1 "What does touch do to a file that already exists?" "Updates its time stamp and keeps the contents" "Empties the file" "Deletes and recreates it" "a" "touch only refreshes the modification time, so nothing inside the file is lost." || return 0   # question 1
+    quiz_question 2 "What does the command touch log{1..3}.txt create?" "One file named log{1..3}.txt" "Three files: log1.txt, log2.txt, log3.txt" "Only log3.txt" "b" "Bash expands {1..3} to 1 2 3 before touch runs, so touch receives three names." || return 0   # question 2
+    lesson_keypoints "touch creates empty files, or refreshes the time of existing ones." "Several names, or brace expansion like {1..3}, make many files at once."   # things to remember
     lesson_outro                                                                  # closing message
 }                                                                                 # end of lesson_mf_touch
 
@@ -534,6 +544,11 @@ lesson_mf_cp() {                                                                
     run_example 1 "This copies file2.txt to a new file named animals_copy.txt. The -v option makes cp print an arrow line telling you what it did." "cp -v file2.txt animals_copy.txt" || return 0  # copy and rename
     run_example 2 "First we make a folder called copies, then we copy every file whose name matches file*.txt into it. When the last argument is a folder, cp puts the copies inside it." "mkdir -p copies && cp -v file*.txt copies" || return 0  # copy many files into a folder
     run_example 3 "With -r, cp walks through a folder and copies what is inside it. dir2/. means everything inside dir2, so its contents land in copies. Then ls shows the result." "cp -rv dir2/. copies && ls copies" || return 0  # recursive copy
+    run_example 4 "Wildcards work with cp as well. The ? matches exactly one character, so file?.txt matches file1.txt, file2.txt and file3.txt. Here they are copied into a new folder, and ls shows the result." "mkdir -p backup && cp -v file?.txt backup && ls backup" || return 0  # wildcard copy
+    quiz_intro                                                                    # quick check
+    quiz_question 1 "After cp file2.txt animals_copy.txt, what happens to file2.txt?" "It is deleted" "It is renamed" "It stays exactly as it was" "c" "cp makes a duplicate and leaves the source untouched; that is the difference from mv." || return 0   # question 1
+    quiz_question 2 "Why do you need -r to copy a folder with cp?" "So cp goes inside the folder and copies everything in it" "So the copy is read-only" "So the copy is faster" "a" "-r means recursive: cp must walk through the folder and its contents, otherwise it refuses." || return 0   # question 2
+    lesson_keypoints "cp source destination makes a copy; the original stays." "Wildcards like file*.txt copy many files; a folder as last argument holds them." "Use -r to copy folders."   # things to remember
     lesson_outro                                                                  # closing message
 }                                                                                 # end of lesson_mf_cp
 
@@ -542,6 +557,10 @@ lesson_mf_mv() {                                                                
     run_example 1 "We first create a scratch file, then rename it with mv. The -v option prints the rename as old name -> new name, and old_name.txt no longer exists afterwards." "touch old_name.txt && mv -v old_name.txt new_name.txt" || return 0  # rename a file
     run_example 2 "Now we move a file into a folder. Notice that mv with a folder as the last argument keeps the file name. The -v option reports where it went." "mkdir -p archive && mv -v new_name.txt archive" || return 0  # move into a folder
     run_example 3 "A quick look inside the archive folder confirms that the file arrived there. Your original file1.txt, file2.txt and file3.txt were never touched." "ls -l archive" || return 0  # check the move
+    quiz_intro                                                                    # quick check
+    quiz_question 1 "What is the difference between cp and mv?" "mv leaves a copy behind, cp does not" "mv moves or renames so the original is gone, cp keeps it" "There is no difference" "b" "After mv the file exists only at the new place or name, while cp leaves the original where it was." || return 0   # question 1
+    quiz_question 2 "What does mv a.txt b.txt do when both are in the same folder?" "Renames a.txt to b.txt" "Copies a.txt to b.txt" "Joins the two files" "a" "Moving within the same folder just changes the name." || return 0   # question 2
+    lesson_keypoints "mv moves a file or folder; no copy is left behind." "Moving inside one folder is the same as renaming." "mv needs no -r for folders."   # things to remember
     lesson_outro                                                                  # closing message
 }                                                                                 # end of lesson_mf_mv
 
@@ -551,6 +570,10 @@ lesson_mf_rm() {                                                                
     run_example 2 "Now we delete it. The -v option makes rm say that it removed the file, which is a nice way to be sure of what happened." "rm -v old_notes.txt" || return 0  # delete the file
     run_example 3 "We build a small folder with a file inside, and ls -R shows both. This is a safe folder to practise deleting." "mkdir -p junk && touch junk/a.txt && ls -R junk" || return 0  # make a victim folder
     run_example 4 "A folder is not empty, so plain rm refuses. The -r option tells rm to go into the folder and delete everything, then the folder itself. -v lists each item removed." "rm -rv junk" || return 0  # delete the folder
+    quiz_intro                                                                    # quick check
+    quiz_question 1 "Where do files go after rm deletes them?" "To a recycle bin you can open later" "Nowhere you can get them back from; they are gone" "To the dir1 folder" "b" "rm has no undo and no bin, so check the name carefully before you press Enter." || return 0   # question 1
+    quiz_question 2 "Why does rm need -r to delete a folder?" "Because -r asks for confirmation" "Because folders are read-only" "Because it must go inside and delete the contents first" "c" "-r (recursive) makes rm remove everything inside the folder, then the folder itself." || return 0   # question 2
+    lesson_keypoints "rm deletes for good: no recycle bin, no undo." "Folders need rm -r; use -v to see what was removed." "Double-check names before pressing Enter."   # things to remember
     lesson_outro                                                                  # closing message
 }                                                                                 # end of lesson_mf_rm
 
@@ -559,6 +582,11 @@ lesson_mf_cat() {                                                               
     run_example 1 "This prints the whole of file3.txt, one plant name per line. Nothing is changed in the file; you just get to read it." "cat file3.txt" || return 0  # plain cat
     run_example 2 "The -n option adds a line number in front of every line. This is useful when you want to talk about a particular line." "cat -n file2.txt" || return 0  # numbered lines
     run_example 3 "Give cat two files and it prints them one after the other. Here the > redirect sends that joined text into a new file called both.txt instead of the screen, and wc -l counts its lines." "cat file2.txt file3.txt > both.txt && wc -l both.txt" || return 0  # join and redirect
+    run_example 4 "The > symbol overwrites a file, but >> appends to the end of it. We start a file with >, add a second line with >>, and cat shows both lines. Run it again and you get the same two lines, because > starts fresh." "echo first > extra.txt && echo second >> extra.txt && cat -n extra.txt" || return 0  # overwrite vs append
+    quiz_intro                                                                    # quick check
+    quiz_question 1 "What does the > symbol do in cat file2.txt file3.txt > both.txt?" "Sends the joined text into both.txt, replacing what was there" "Appends the text to the end of both.txt" "Prints the text twice" "a" "> redirects the output into a file and overwrites it; >> would add to the end instead." || return 0   # question 1
+    quiz_question 2 "What does cat -n add to the output?" "A count of words" "Line numbers in front of each line" "A blank line between lines" "b" "-n numbers every output line, which helps you point to a particular line." || return 0   # question 2
+    lesson_keypoints "cat prints files; give several and it joins them in order." "-n numbers the lines." "> overwrites a file, >> adds to the end."   # things to remember
     lesson_outro                                                                  # closing message
 }                                                                                 # end of lesson_mf_cat
 
