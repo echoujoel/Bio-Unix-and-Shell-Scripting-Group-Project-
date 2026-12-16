@@ -9,8 +9,8 @@
 | Name           | Student No.    | Registration No. | Email          |
 |----------------|----------------|------------------|----------------|
 | Echou Joel | 2600723457 | 2026/HD07/23457U | echoujoel562@gmail.com |
-| Torach Calvin Richie | 2600723501 | 2026/HD07/23501U | <to fill in> |
-| Barasa Polly | 2600723454 | 2026/HD07/23454U | <to fill in> |
+| Torach Calvin Richie | 2600723501 | 2026/HD07/23501U | tora4cr@gmail.com |
+| Barasa Polly | 2600723454 | 2026/HD07/23454U | barasapolly@gmail.com |
 
 The same details must also be filled in the header comment at the top of `bash_tutorial.sh`.
 
