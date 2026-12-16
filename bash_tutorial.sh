@@ -4,7 +4,7 @@
 # Course   : MSB7103 Bio-Unix and Shell Scripting (lecturer: Hakiimu Kawalya)     # course this was written for
 # Project  : Bio-Unix and Shell Scripting Group Project                           # project title
 # ------------------------------------------------------------------------------  # separator before member list
-# Group members (fill in before submission):                                      # member details section
+# Group members:                                                                   # member details section
 #   1. Name: Echou Joel  Student No: 2600723457  Reg No: 2026/HD07/23457U  Email: echoujoel562@gmail.com  # member 1 details
 #   2. Name: Torach Calvin Richie  Student No: 2600723501  Reg No: 2026/HD07/23501U  Email: tora4cr@gmail.com  # member 2 details
 #   3. Name: Barasa Polly  Student No: 2600723454  Reg No: 2026/HD07/23454U  Email: barasapolly@gmail.com  # member 3 details
