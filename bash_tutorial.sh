@@ -610,6 +610,12 @@ lesson_tp_grep() {                                                              
     run_example 1 "Search file2.txt for every line containing the letter a. Only the matching animal names are printed." "grep a file2.txt" || return 0  # plain form
     run_example 2 "Add -n to show line numbers and -i to ignore capital or small letters. Each result starts with its line number and a colon." "grep -n -i e file3.txt" || return 0  # options
     run_example 3 "Use -c to print only how many lines matched, instead of the lines themselves. You will see a single number." "grep -c a file2.txt" || return 0  # count option
+    run_example 4 "Use -v to flip the search: it prints the lines that do NOT contain the pattern. Think of it as the opposite of a normal search." "grep -v a file2.txt" || return 0  # invert option
+    run_example 5 "The ^ symbol means 'at the start of the line'. This lists only the plants whose name begins with a letter from a to m, and -n adds line numbers." "grep -n '^[a-m]' file3.txt" || return 0  # anchor
+    quiz_intro                                                                    # announce the quick check
+    quiz_question 1 "What does grep -v a file2.txt print?" "Only the lines that contain the letter a" "Only the lines that do not contain the letter a" "The number of lines containing a" "b" "-v inverts the match, so you get every line that lacks the pattern." || return 0   # quiz question 1
+    quiz_question 2 "What would grep -c a file2.txt show on screen?" "A single number: how many lines contain a" "All lines containing a, with line numbers" "All lines that do not contain a" "a" "-c counts matching lines and prints just that count instead of the lines." || return 0   # quiz question 2
+    lesson_keypoints "grep PATTERN FILE prints matching lines" "-i ignores case, -v inverts, -c counts, -n numbers" "^ anchors a pattern to the start of a line"                 # things to remember
     lesson_outro                                                                  # closing message
 }                                                                                 # end of lesson_tp_grep
 
@@ -618,6 +624,10 @@ lesson_tp_wc() {                                                                
     run_example 1 "Run wc on its own to get three numbers (lines, words, bytes) followed by the file name." "wc file2.txt" || return 0  # plain form
     run_example 2 "The -l option counts only lines. Since each animal sits on its own line, this tells you how many animals there are." "wc -l file2.txt" || return 0  # lines option
     run_example 3 "Pipe (|) the output of grep into wc -l to count matches. The pipe hands grep's output straight to wc as its input." "grep a file3.txt | wc -l" || return 0  # pipe
+    quiz_intro                                                                    # announce the quick check
+    quiz_question 1 "What does wc -l file2.txt tell you?" "How many words the file has" "How many lines the file has" "How many characters the file has" "b" "-l counts lines only; words use -w and characters use -m or -c." || return 0   # quiz question 1
+    quiz_question 2 "In grep a file3.txt | wc -l, what does the pipe do?" "Saves grep's output into a file named wc" "Sends grep's output to wc as its input" "Runs wc first and grep second on the file" "b" "A pipe connects the output of the left command to the input of the right one, so wc counts the lines grep found." || return 0   # quiz question 2
+    lesson_keypoints "wc shows lines, words and bytes; -l gives lines only" "Pipe a command into wc -l to count its output lines"                 # things to remember
     lesson_outro                                                                  # closing message
 }                                                                                 # end of lesson_tp_wc
 
@@ -626,14 +636,23 @@ lesson_tp_sort() {                                                              
     run_example 1 "Sort the plant list alphabetically. The file itself is not changed, only the screen output is." "sort file3.txt" || return 0  # plain form
     run_example 2 "Add -r to reverse the order, so the list runs from Z back to A." "sort -r file3.txt" || return 0  # reverse option
     run_example 3 "Build a list with a repeat, sort it, then let uniq -c count each distinct line. The number in front is how often it appeared." "printf 'b\\na\\nb\\n' | sort | uniq -c" || return 0  # sort plus uniq
+    run_example 4 "Sorting words and sorting numbers differ. With -n the numbers are compared by value, so 9 comes before 10 and 100. Without -n, sort would put 10 and 100 before 9." "printf '10\\n9\\n100\\n' | sort -n" || return 0  # numeric sort
+    quiz_intro                                                                    # announce the quick check
+    quiz_question 1 "Why do we run sort before uniq -c?" "uniq only collapses repeated lines that are next to each other" "uniq cannot read text without sort" "sort makes the counts bigger" "a" "uniq compares each line with the one before it, so equal lines must be neighbours, which sorting guarantees." || return 0   # quiz question 1
+    quiz_question 2 "What does sort -n do that plain sort does not?" "It removes duplicate lines" "It numbers every output line" "It sorts numbers by their value" "c" "-n compares lines as numbers, so 9 sorts before 10 instead of after it as text." || return 0   # quiz question 2
+    lesson_keypoints "sort orders lines; -r reverses, -n sorts numbers by value" "sort | uniq -c counts how often each line appears"                 # things to remember
     lesson_outro                                                                  # closing message
 }                                                                                 # end of lesson_tp_sort
 
 lesson_tp_cut() {                                                                 # lesson for cut
     lesson_intro "cut" "cut slices a column out of every line. You tell it the character that separates the columns (the delimiter) and which field number you want. First we make a tiny comma-separated file to work on."  # overview
     run_example 1 "Create pets.csv with two columns, then take field 1 with -f1. The -d, option says the columns are split by commas." "printf 'lion,cat\\nduck,bird\\n' > pets.csv && cut -d, -f1 pets.csv" || return 0  # field option
-    run_example 2 "Take the second column instead by asking for -f2. You should see cat and bird." "cut -d, -f2 pets.csv" || return 0  # second field
+    run_example 2 "Take the second column instead by asking for -f2. The file is rebuilt first so this works on its own, and you should see cat and bird." "printf 'lion,cat\\nduck,bird\\n' > pets.csv && cut -d, -f2 pets.csv" || return 0  # second field
     run_example 3 "With -c you pick characters by position instead. Here -c1-3 keeps the first three letters of each animal." "cut -c1-3 file2.txt" || return 0  # character option
+    quiz_intro                                                                    # announce the quick check
+    quiz_question 1 "In cut -d, -f2 pets.csv, what does -d, mean?" "Delete the commas" "The columns are separated by commas" "Display two columns" "b" "-d sets the delimiter, the character that separates columns; here it is a comma." || return 0   # quiz question 1
+    quiz_question 2 "What does -f2 select?" "The first two lines of the file" "The second character of each line" "The second column (field) of each line" "c" "-f picks fields by number, so -f2 keeps the second column." || return 0   # quiz question 2
+    lesson_keypoints "cut -d SEP -f N takes column N split by SEP" "cut -c picks characters by position"                 # things to remember
     lesson_outro                                                                  # closing message
 }                                                                                 # end of lesson_tp_cut
 
@@ -642,6 +661,10 @@ lesson_tp_tr() {                                                                
     run_example 1 "Turn every small letter into a capital. The < sends file2.txt into tr as its input." "tr a-z A-Z < file2.txt" || return 0  # translate
     run_example 2 "Use -d to delete characters. Here every vowel is removed from the plant names." "tr -d aeiou < file3.txt" || return 0  # delete option
     run_example 3 "Use -s to squeeze a run of repeated letters into a single one. The pipe feeds a word with doubled letters into tr, and every run of e or o shrinks to one letter." "printf 'heeelloooo\n' | tr -s eo" || return 0  # squeeze option
+    quiz_intro                                                                    # announce the quick check
+    quiz_question 1 "Why does tr a-z A-Z file2.txt not work?" "tr cannot change letters" "The range a-z is not allowed" "tr only reads standard input, not file names" "c" "tr never opens files itself, so you must feed it with < file or a pipe." || return 0   # quiz question 1
+    quiz_question 2 "What does tr -d aeiou do to its input?" "Replaces vowels with spaces" "Deletes every vowel" "Deletes every line with a vowel" "b" "-d removes each listed character from the text, leaving the rest." || return 0   # quiz question 2
+    lesson_keypoints "tr works on single characters and reads only stdin" "-d deletes characters, -s squeezes repeats"                 # things to remember
     lesson_outro                                                                  # closing message
 }                                                                                 # end of lesson_tp_tr
 
@@ -651,6 +674,10 @@ lesson_tp_sed() {                                                               
     run_example 2 "Add the g flag to change every a on a line, not just the first." "sed 's/a/A/g' file2.txt" || return 0  # global flag
     run_example 3 "The -n option hides normal output, and 2,4p prints only lines 2 to 4. You see exactly three lines." "sed -n '2,4p' file3.txt" || return 0  # line range
     run_example 4 "Copy the file first, then use -i to edit the copy in place and 1d to delete its line 1. wc -l then shows one line fewer." "cp file2.txt copy.txt && sed -i 1d copy.txt && wc -l copy.txt" || return 0  # in-place edit
+    quiz_intro                                                                    # announce the quick check
+    quiz_question 1 "What is the difference between s/a/A/ and s/a/A/g?" "The g version changes every a on a line, not just the first" "The g version also edits the file itself" "The g version ignores capital letters" "a" "g means global: without it sed replaces only the first match on each line." || return 0   # quiz question 1
+    quiz_question 2 "What does sed -n '2,4p' file3.txt print?" "Everything except lines 2 to 4" "Only lines 2 to 4" "The whole file, with lines 2 to 4 twice" "b" "-n turns off automatic printing and p prints only the chosen lines, here 2 to 4." || return 0   # quiz question 2
+    lesson_keypoints "s/old/new/ replaces text; add g for all matches on a line" "-n with p prints chosen lines; d deletes; -i edits the file"                 # things to remember
     lesson_outro                                                                  # closing message
 }                                                                                 # end of lesson_tp_sed
 
@@ -659,6 +686,11 @@ lesson_tp_awk() {                                                               
     run_example 1 "Print the line number NR next to the first column of each line. You get a numbered list of animals." "awk '{print NR, \$1}' file2.txt" || return 0  # NR and field
     run_example 2 "Build a comma file, then use -F, to set the separator and print column 2. Here \$2 means the second column." "printf 'lion,cat\\nduck,bird\\n' > pets.csv && awk -F, '{print \$2}' pets.csv" || return 0  # custom separator
     run_example 3 "An END block runs after the last line. Here NR holds the total line count, so it prints one number." "awk 'END{print NR}' file3.txt" || return 0  # END block
+    run_example 4 "An awk program can start with a condition. Here only lines whose second column equals bird run the print. The file is rebuilt first so this works on its own." "printf 'lion,cat\\nduck,bird\\n' > pets.csv && awk -F, '\$2==\"bird\"{print \$1}' pets.csv" || return 0  # condition
+    quiz_intro                                                                    # announce the quick check
+    quiz_question 1 "In awk, what does \$1 stand for?" "The first line of the file" "The first column of the current line" "The number 1" "b" "\$1 is the first field (column) of whichever line awk is working on; \$0 would be the whole line." || return 0   # quiz question 1
+    quiz_question 2 "What does awk 'END{print NR}' file3.txt print?" "Nothing, END is not allowed" "The first line number" "The total number of lines" "c" "NR counts lines as they are read, so after the last line it holds the total." || return 0   # quiz question 2
+    lesson_keypoints "\$1, \$2 ... are columns; NR is the line number, NF the column count" "-F sets the separator; a condition before { } filters lines"                 # things to remember
     lesson_outro                                                                  # closing message
 }                                                                                 # end of lesson_tp_awk
 
@@ -667,6 +699,10 @@ lesson_tp_head() {                                                              
     run_example 1 "With no options head shows up to 10 lines. Our animal list has exactly 10, so here you see all of them." "head file2.txt" || return 0  # plain form
     run_example 2 "The -n option chooses how many lines you want. This shows just the first 3 plants." "head -n 3 file3.txt" || return 0  # line count option
     run_example 3 "head also works at the end of a pipe. Here sort puts the animals in order first, and head keeps only the first 2 of the sorted list." "sort file2.txt | head -n 2" || return 0  # pipe into head
+    quiz_intro                                                                    # announce the quick check
+    quiz_question 1 "How many lines does head show when you give it no options?" "Up to 10 lines" "Only 1 line" "The whole file" "a" "By default head prints the first 10 lines and then stops, even if the file is longer." || return 0   # quiz question 1
+    quiz_question 2 "What does sort file2.txt | head -n 2 print?" "The first two lines of the unsorted file" "The last two lines of the sorted list" "The first two lines of the sorted list" "c" "sort runs first and hands the ordered list to head, which keeps only the top two lines." || return 0   # quiz question 2
+    lesson_keypoints "head shows the top of a file, 10 lines by default" "head -n N chooses how many lines; it also works after a pipe"                 # things to remember
     lesson_outro                                                                  # wrap up the lesson
 }                                                                                 # end of lesson_tp_head
 
@@ -674,6 +710,11 @@ lesson_tp_tail() {                                                              
     lesson_intro "tail" "tail is the mirror image of head: it prints the bottom of a file. It is often used to check the newest lines at the end of a log or results file."  # overview
     run_example 1 "The -n 2 option prints only the last two animals in the file." "tail -n 2 file2.txt" || return 0  # last lines
     run_example 2 "A plus sign changes the meaning: -n +8 means start at line 8 and print everything from there to the end, so you get lines 8, 9 and 10." "tail -n +8 file3.txt" || return 0  # start from a line
+    run_example 3 "tail also works at the end of a pipe. Sort the plants alphabetically, then tail -n 1 keeps only the very last one, the plant that comes last in the alphabet." "sort file3.txt | tail -n 1" || return 0  # pipe into tail
+    quiz_intro                                                                    # announce the quick check
+    quiz_question 1 "What does tail -n 2 file2.txt print?" "The first two lines" "The last two lines" "Line number 2 only" "b" "tail shows the end of a file, and -n 2 asks for two lines." || return 0   # quiz question 1
+    quiz_question 2 "What does tail -n +8 file3.txt mean?" "Print the last 8 lines" "Start at line 8 and print to the end" "Skip the last 8 lines" "b" "With a plus sign the number is a starting line, not a count." || return 0   # quiz question 2
+    lesson_keypoints "tail shows the end of a file; -n sets how many lines" "tail -n +N starts printing at line N"                 # things to remember
     lesson_outro                                                                  # wrap up the lesson
 }                                                                                 # end of lesson_tp_tail
 
