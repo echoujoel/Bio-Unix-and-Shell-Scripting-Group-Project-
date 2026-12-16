@@ -8,7 +8,7 @@
 
 | Name           | Student No.    | Registration No. | Email          |
 |----------------|----------------|------------------|----------------|
-| Echou Joel | 2600723457 | 2026/HD07/23457U | <MEMBER 1 EMAIL> |
+| Echou Joel | 2600723457 | 2026/HD07/23457U | echoujoel562@gmail.com |
 | Torach Calvin Richie | 2600723501 | 2026/HD07/23501U | tora4cr@gmail.com |
 | Barasa Polly | 2600723454 | 2026/HD07/23454U | barasapolly@gmail.com |
 
