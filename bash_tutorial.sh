@@ -5,8 +5,8 @@
 # Project  : Bio-Unix and Shell Scripting Group Project                           # project title
 # ------------------------------------------------------------------------------  # separator before member list
 # Group members (fill in before submission):                                      # member details section
-#   1. Name: <MEMBER 1 NAME>  Student No: <STUDENT NO>  Reg No: <REG NO>  Email: <EMAIL>  # member 1 placeholder
-#   2. Name: <MEMBER 2 NAME>  Student No: <STUDENT NO>  Reg No: <REG NO>  Email: <EMAIL>  # member 2 placeholder
+#   1. Name: Echou Joel  Student No: 2600723457  Reg No: 2026/HD07/23457U  Email: <EMAIL>  # member 1 details
+#   2. Name: Torach Calvin Richie  Student No: 2600723501  Reg No: 2026/HD07/23501U  Email: <EMAIL>  # member 2 details
 #   3. Name: <MEMBER 3 NAME>  Student No: <STUDENT NO>  Reg No: <REG NO>  Email: <EMAIL>  # member 3 placeholder
 # ------------------------------------------------------------------------------  # separator before usage
 # Usage    : bash bash_tutorial.sh   (or ./bash_tutorial.sh after chmod +x)       # how to start the tutorial
