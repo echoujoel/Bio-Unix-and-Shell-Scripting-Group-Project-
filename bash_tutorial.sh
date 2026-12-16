@@ -5,7 +5,7 @@
 # Project  : Bio-Unix and Shell Scripting Group Project                           # project title
 # ------------------------------------------------------------------------------  # separator before member list
 # Group members (fill in before submission):                                      # member details section
-#   1. Name: Echou Joel  Student No: 2600723457  Reg No: 2026/HD07/23457U  Email: <EMAIL>  # member 1 details
+#   1. Name: Echou Joel  Student No: 2600723457  Reg No: 2026/HD07/23457U  Email: echoujoel562@gmail.com  # member 1 details
 #   2. Name: Torach Calvin Richie  Student No: 2600723501  Reg No: 2026/HD07/23501U  Email: <EMAIL>  # member 2 details
 #   3. Name: Barasa Polly  Student No: 2600723454  Reg No: 2026/HD07/23454U  Email: <EMAIL>  # member 3 details
 # ------------------------------------------------------------------------------  # separator before usage
