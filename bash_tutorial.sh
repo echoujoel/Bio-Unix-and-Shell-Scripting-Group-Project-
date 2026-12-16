@@ -6,7 +6,7 @@
 # Group    : Group 10                                                             # our group number
 # ------------------------------------------------------------------------------  # separator before member list
 # Group 10 members:                                                               # member details section
-#   1. Name: Echou Joel  Student No: 2600723457  Reg No: 2026/HD07/23457U  Email: echoujoel562@gmail.com  # member 1 details
+#   1. Name: Echou Joel  Student No: 2600723457  Reg No: 2026/HD07/23457U  Email: <MEMBER 1 EMAIL>  # member 1 details
 #   2. Name: Torach Calvin Richie  Student No: 2600723501  Reg No: 2026/HD07/23501U  Email: tora4cr@gmail.com  # member 2 details
 #   3. Name: Barasa Polly  Student No: 2600723454  Reg No: 2026/HD07/23454U  Email: barasapolly@gmail.com  # member 3 details
 # ------------------------------------------------------------------------------  # separator before usage
@@ -288,7 +288,7 @@ show_progress() {                                                               
 
 show_help() {                                                                     # explains how to use the tutorial
     banner "How this tutorial works"                                              # heading
-    info "1. Pick a topic from the main menu, then pick a command to learn."      # step 1
+    info "1. New to bash? Start with 0 (Bash basics) in the main menu. Then pick a topic, then a command to learn."      # step 1
     info "2. Each lesson starts with a short overview, then walks you through several examples."  # step 2
     info "3. For every example, read the explanation, type the command exactly as shown and press Enter. You will see the real output."  # step 3
     info "4. After the examples, a quick check asks a few questions. Type a, b or c. The right answer and the reason are shown after you reply."  # step 4
@@ -346,6 +346,42 @@ lesson_keypoints() {                                                            
     done                                                                          # end of loop
 }                                                                                 # end of lesson_keypoints
 
+prepare_copy() {                                                                  # silently makes a fresh copy of a file for a lesson; $1 = source, $2 = copy name
+    ( cd -- "$WORKDIR" && rm -f -- "$2" && cp -- "$1" "$2" && chmod 644 -- "$2" ) >/dev/null 2>&1  # start from a known rw-r--r-- copy
+    hint_msg "Prepared for you: $2 (a fresh copy of $1, so your original stays safe)."  # tell the learner what appeared
+}                                                                                 # end of prepare_copy
+
+prepare_lines() {                                                                 # silently writes a small practice file; $1 = file name, the rest = its lines
+    local dest="$1"                                                               # name of the file to write
+    shift                                                                         # the remaining arguments are the lines
+    ( cd -- "$WORKDIR" && printf '%s\n' "$@" > "$dest" ) >/dev/null 2>&1          # write the lines into the file quietly
+    hint_msg "Prepared for you: $dest, which contains:"                           # announce the file
+    printf '    %s\n' "$@"                                                        # show its contents, indented
+}                                                                                 # end of prepare_lines
+
+prepare_remove() {                                                                # silently deletes leftover practice files so examples start fresh; arguments = file names
+    ( cd -- "$WORKDIR" && rm -f -- "$@" ) >/dev/null 2>&1                         # remove them quietly if they exist
+    hint_msg "Tidied up: any old $* from an earlier try was removed so the examples start fresh."  # tell the learner
+}                                                                                 # end of prepare_remove
+
+show_basics() {                                                                   # explains how a bash command is built and what the common symbols mean
+    banner "Bash basics: read this first"                                         # heading
+    info "A command line has three parts: the command, its options and its arguments. In  ls -l dir2  the command is ls (what to do), -l is an option (how to do it) and dir2 is an argument (what to do it to)."  # command structure
+    info "Options usually start with a dash. Short ones can be combined, so  ls -l -a  and  ls -la  mean the same thing."  # options
+    info "Paths: / is the root of the whole system, ~ is your home folder, . is the folder you are in and .. is the folder above it."  # path shortcuts
+    printf '\n%sSymbols you will meet in the examples%s\n' "$C_BOLD" "$C_RESET"   # sub-heading
+    printf '  %-4s %s\n' '&&' 'run the next command only if the first one worked (cd dir1 && pwd)'  # and-and
+    printf '  %-4s %s\n' '|' 'pipe: send the output of one command into the next (sort file2.txt | head -n 2)'  # pipe
+    printf '  %-4s %s\n' '>' 'save the output in a file, replacing what was there (ls > list.txt)'  # redirect
+    printf '  %-4s %s\n' '>>' 'add the output to the end of a file, keeping what was there'  # append
+    printf '  %-4s %s\n' '<' 'feed a file into a command as its input (tr a-z A-Z < file2.txt)'  # input redirect
+    printf '  %-4s %s\n' "' '" 'quotes keep text together as one argument and stop the shell changing it'  # quotes
+    printf '  %-4s %s\n' '*' 'wildcard: matches any characters in a file name (*.txt)'  # wildcard
+    info ""                                                                       # blank line
+    hint_msg "Tip: bash is case-sensitive, so File2.txt and file2.txt are different names."  # case tip
+    pause_for_enter                                                               # let the learner read before returning
+}                                                                                 # end of show_basics
+
 # ------------------------------------------------------------------------------  # section banner
 # SECTION 6: MENUS                                                                # section title
 # ------------------------------------------------------------------------------  # section banner
@@ -397,23 +433,25 @@ main_menu() {                                                                   
         banner "Main menu: choose a topic"                                        # heading
         info "Your practice folder is: $WORKDIR"                                  # remind them where commands run
         show_progress                                                             # show lessons finished and quiz score
+        printf '  0) Bash basics: how commands are built (start here)\n'          # basics screen
         printf '  1) The Linux file system and file paths\n'                      # topic A
         printf '  2) Manipulating files and directories\n'                        # topic B
         printf '  3) Text processing\n'                                           # topic C
         printf '  4) File permissions\n'                                          # topic D
         printf '  h) How this tutorial works\n'                                   # help option
         printf '  q) Quit the tutorial\n'                                         # quit option
-        read_input "Type 1, 2, 3 or 4 to pick a topic, h for help, or q to quit: " choice  # ask for a topic
+        read_input "Type 0 to 4 to pick a topic, h for help, or q to quit: " choice  # ask for a topic
         choice="$(squeeze_spaces "$choice")"                                      # ignore stray spaces
         case "$choice" in                                                         # act on the choice
+            0) show_basics ;;                                                     # open the basics screen
             1) topic_filesystem ;;                                                # open topic A
             2) topic_manipulation ;;                                              # open topic B
             3) topic_text ;;                                                      # open topic C
             4) topic_permissions ;;                                               # open topic D
             h|H|help) show_help ;;                                                # explain how the tutorial works
             q|Q|quit|exit) quit_tutorial ;;                                       # leave the tutorial
-            "") error_msg "You did not choose anything. Please type 1, 2, 3, 4, h or q." ;;  # empty input
-            *) error_msg "'$choice' is not a valid choice. Please type 1, 2, 3, 4, h or q." ;;  # anything else
+            "") error_msg "You did not choose anything. Please type a number from 0 to 4, h or q." ;;  # empty input
+            *) error_msg "'$choice' is not a valid choice. Please type a number from 0 to 4, h or q." ;;  # anything else
         esac                                                                      # end of topic dispatch
     done                                                                          # end of main menu loop
 }                                                                                 # end of main_menu
@@ -645,9 +683,10 @@ lesson_tp_sort() {                                                              
 }                                                                                 # end of lesson_tp_sort
 
 lesson_tp_cut() {                                                                 # lesson for cut
-    lesson_intro "cut" "cut slices a column out of every line. You tell it the character that separates the columns (the delimiter) and which field number you want. First we make a tiny comma-separated file to work on."  # overview
-    run_example 1 "Create pets.csv with two columns, then take field 1 with -f1. The -d, option says the columns are split by commas." "printf 'lion,cat\\nduck,bird\\n' > pets.csv && cut -d, -f1 pets.csv" || return 0  # field option
-    run_example 2 "Take the second column instead by asking for -f2. The file is rebuilt first so this works on its own, and you should see cat and bird." "printf 'lion,cat\\nduck,bird\\n' > pets.csv && cut -d, -f2 pets.csv" || return 0  # second field
+    lesson_intro "cut" "cut slices a column out of every line. You tell it the character that separates the columns (the delimiter) and which field number you want. A tiny comma-separated file called pets.csv is prepared for you to work on."  # overview
+    prepare_lines pets.csv "lion,cat" "duck,bird"                                 # make the small comma-separated file used below
+    run_example 1 "pets.csv has two columns separated by commas. -d, tells cut that the comma is the separator, and -f1 keeps field 1, so you should see lion and duck." "cut -d, -f1 pets.csv" || return 0  # field option
+    run_example 2 "Ask for -f2 to get the second column instead. You should see cat and bird." "cut -d, -f2 pets.csv" || return 0  # second field
     run_example 3 "With -c you pick characters by position instead. Here -c1-3 keeps the first three letters of each animal." "cut -c1-3 file2.txt" || return 0  # character option
     quiz_intro                                                                    # announce the quick check
     quiz_question 1 "In cut -d, -f2 pets.csv, what does -d, mean?" "Delete the commas" "The columns are separated by commas" "Display two columns" "b" "-d sets the delimiter, the character that separates columns; here it is a comma." || return 0   # quiz question 1
@@ -670,10 +709,11 @@ lesson_tp_tr() {                                                                
 
 lesson_tp_sed() {                                                                 # lesson for sed
     lesson_intro "sed" "sed is a stream editor: it reads text, changes it by rules and prints the result. Its most famous rule is s/old/new/ which substitutes text. The original file stays untouched unless you use -i."  # overview
+    prepare_copy file2.txt copy.txt                                               # fresh copy for the in-place edit example
     run_example 1 "Replace the letter a with a capital A. Without the g flag only the first a on each line changes." "sed 's/a/A/' file2.txt" || return 0  # basic substitution
     run_example 2 "Add the g flag to change every a on a line, not just the first." "sed 's/a/A/g' file2.txt" || return 0  # global flag
     run_example 3 "The -n option hides normal output, and 2,4p prints only lines 2 to 4. You see exactly three lines." "sed -n '2,4p' file3.txt" || return 0  # line range
-    run_example 4 "Copy the file first, then use -i to edit the copy in place and 1d to delete its line 1. wc -l then shows one line fewer." "cp file2.txt copy.txt && sed -i 1d copy.txt && wc -l copy.txt" || return 0  # in-place edit
+    run_example 4 "The -i option edits a file in place, and 1d deletes its line 1. We use copy.txt so file2.txt stays safe. wc -l then shows 9 lines instead of 10." "sed -i 1d copy.txt && wc -l copy.txt" || return 0  # in-place edit
     quiz_intro                                                                    # announce the quick check
     quiz_question 1 "What is the difference between s/a/A/ and s/a/A/g?" "The g version changes every a on a line, not just the first" "The g version also edits the file itself" "The g version ignores capital letters" "a" "g means global: without it sed replaces only the first match on each line." || return 0   # quiz question 1
     quiz_question 2 "What does sed -n '2,4p' file3.txt print?" "Everything except lines 2 to 4" "Only lines 2 to 4" "The whole file, with lines 2 to 4 twice" "b" "-n turns off automatic printing and p prints only the chosen lines, here 2 to 4." || return 0   # quiz question 2
@@ -683,10 +723,11 @@ lesson_tp_sed() {                                                               
 
 lesson_tp_awk() {                                                                 # lesson for awk
     lesson_intro "awk" "awk is a small programming language for text that is split into columns. Inside the curly braces you say what to do with each line, and it keeps track of line numbers (NR) and column counts (NF) for you."  # overview
+    prepare_lines pets.csv "lion,cat" "duck,bird"                                 # make the small comma-separated file used below
     run_example 1 "Print the line number NR next to the first column of each line. You get a numbered list of animals." "awk '{print NR, \$1}' file2.txt" || return 0  # NR and field
-    run_example 2 "Build a comma file, then use -F, to set the separator and print column 2. Here \$2 means the second column." "printf 'lion,cat\\nduck,bird\\n' > pets.csv && awk -F, '{print \$2}' pets.csv" || return 0  # custom separator
+    run_example 2 "Use -F, to tell awk that columns are separated by commas, then print column 2. Here \$2 means the second column, so you should see cat and bird." "awk -F, '{print \$2}' pets.csv" || return 0  # custom separator
     run_example 3 "An END block runs after the last line. Here NR holds the total line count, so it prints one number." "awk 'END{print NR}' file3.txt" || return 0  # END block
-    run_example 4 "An awk program can start with a condition. Here only lines whose second column equals bird run the print. The file is rebuilt first so this works on its own." "printf 'lion,cat\\nduck,bird\\n' > pets.csv && awk -F, '\$2==\"bird\"{print \$1}' pets.csv" || return 0  # condition
+    run_example 4 "An awk program can start with a condition. Only lines whose second column equals bird run the print, so you should see just duck." "awk -F, '\$2==\"bird\" {print \$1}' pets.csv" || return 0  # condition
     quiz_intro                                                                    # announce the quick check
     quiz_question 1 "In awk, what does \$1 stand for?" "The first line of the file" "The first column of the current line" "The number 1" "b" "\$1 is the first field (column) of whichever line awk is working on; \$0 would be the whole line." || return 0   # quiz question 1
     quiz_question 2 "What does awk 'END{print NR}' file3.txt print?" "Nothing, END is not allowed" "The first line number" "The total number of lines" "c" "NR counts lines as they are read, so after the last line it holds the total." || return 0   # quiz question 2
@@ -747,11 +788,12 @@ lesson_perm_ls() {                                                              
 }                                                                               # end of lesson_perm_ls
 
 lesson_perm_chmod() {                                                           # lesson: chmod
-    lesson_intro "chmod" "The chmod command changes the permissions of a file. You can describe the change with letters (who: u, g, o or a; operator: +, - or =; permission: r, w, x) or with an octal number where r is 4, w is 2 and x is 1, added up for owner, group and others. Each example below first makes a practice copy called secret.txt so your real files stay untouched."   # overview
-    run_example 1 "The symbolic form u=rw,go= gives the owner read and write, and gives the group and others nothing. The listing afterwards should show rw------- at the start." "cp file2.txt secret.txt && chmod u=rw,go= secret.txt && ls -l secret.txt" || return 0   # symbolic with =
-    run_example 2 "Here the plus sign adds a permission. The letters g and o together add read-only access for the group and others, so you should see rw-r--r-- afterwards." "cp file2.txt secret.txt && chmod go+r secret.txt && ls -l secret.txt" || return 0   # symbolic with +
-    run_example 3 "Octal notation does the same job with three digits. 7 means 4+2+1 (rwx) and 5 means 4+1 (r-x), so 755 gives the owner everything and the others read and execute." "cp file2.txt secret.txt && chmod 755 secret.txt && ls -l secret.txt" || return 0   # octal 755
-    run_example 4 "The minus sign removes a permission. Here we first make the copy readable for everybody with 644, then go-r takes read away from the group and others, leaving rw-------." "cp file2.txt secret.txt && chmod 644 secret.txt && chmod go-r secret.txt && ls -l secret.txt" || return 0   # remove with go-r
+    lesson_intro "chmod" "The chmod command changes the permissions of a file. You can describe the change with letters (who: u, g, o or a; operator: +, - or =; permission: r, w, x) or with an octal number where r is 4, w is 2 and x is 1, added up for owner, group and others. The examples work on a practice copy called secret.txt, prepared for you, so your real files stay untouched."   # overview
+    prepare_copy file2.txt secret.txt                                             # fresh practice copy whose permissions we will change
+    run_example 1 "The symbolic form u=rw,go= gives the owner read and write, and gives the group and others nothing. The listing afterwards should show rw------- at the start." "chmod u=rw,go= secret.txt && ls -l secret.txt" || return 0   # symbolic with =
+    run_example 2 "Here the plus sign adds a permission. The letters g and o together add read-only access for the group and others, so you should see rw-r--r-- afterwards." "chmod go+r secret.txt && ls -l secret.txt" || return 0   # symbolic with +
+    run_example 3 "Octal notation does the same job with three digits. 7 means 4+2+1 (rwx) and 5 means 4+1 (r-x), so 755 gives the owner everything and the others read and execute." "chmod 755 secret.txt && ls -l secret.txt" || return 0   # octal 755
+    run_example 4 "The minus sign removes a permission. go-r takes read away from the group and others. After the 755 above, rwxr-xr-x becomes rwx--x--x: only the r letters for group and others disappear." "chmod go-r secret.txt && ls -l secret.txt" || return 0   # remove with go-r
     run_example 5 "A script needs the execute permission before you can run it. This creates a one-line script, adds x for the owner with u+x, then runs it with ./ in front of its name." "printf 'echo hello\n' > hi.sh && chmod u+x hi.sh && ./hi.sh" || return 0   # make a script executable
     quiz_intro                                                                  # start the quick check
     quiz_question 1 "Which command gives rw-r--r-- as the permissions of a file?" "chmod 755 file" "chmod 644 file" "chmod 600 file" "b" "6 is 4+2 (rw), and 4 is r only, so 644 means owner rw, group r and others r." || return 0   # quiz question 1
@@ -762,10 +804,11 @@ lesson_perm_chmod() {                                                           
 
 lesson_perm_umask() {                                                           # lesson: umask
     lesson_intro "umask" "When you create a new file, the system decides its starting permissions using a setting called the umask. It works as a mask that takes permissions away from the defaults. You can look at it without changing anything."   # overview
+    prepare_remove mine.txt theirs.txt                                            # new files only get the umask when they are created fresh
     run_example 1 "Typing umask alone prints your current mask as a number, often 0022 or 0002. Those digits are the permissions that will be removed from new files." "umask" || return 0   # show the mask
     run_example 2 "The -S option prints the same setting in readable letters, showing which permissions new files and folders may receive for user, group and other." "umask -S" || return 0   # symbolic umask
-    run_example 3 "A umask only lasts inside the shell where you set it, so this is safe to try. With 077 a new file is private, which you should see as rw------- in the listing." "umask 077 && rm -f mine.txt && touch mine.txt && ls -l mine.txt" || return 0   # new file with strict mask
-    run_example 4 "With the usual 022 mask a new file is readable by everybody but writable only by you. This creates a file under that mask so you can compare it with the 077 result." "umask 022 && rm -f theirs.txt && touch theirs.txt && ls -l theirs.txt" || return 0   # new file with 022
+    run_example 3 "A umask only lasts inside the shell where you set it, so this is safe to try. With 077 a new file is private, which you should see as rw------- in the listing." "umask 077 && touch mine.txt && ls -l mine.txt" || return 0   # new file with strict mask
+    run_example 4 "With the usual 022 mask a new file is readable by everybody but writable only by you. This creates a file under that mask so you can compare it with the 077 result." "umask 022 && touch theirs.txt && ls -l theirs.txt" || return 0   # new file with 022
     quiz_intro                                                                  # start the quick check
     quiz_question 1 "With a umask of 022, what happens to the permissions of new files?" "Group and others lose write permission" "Everybody loses read permission" "The owner loses write permission" "a" "The 2 in the group and others digits removes w, so a new file normally becomes rw-r--r--." || return 0   # quiz question 1
     quiz_question 2 "Why does a new file not get the x permission automatically?" "Because umask adds x to every file" "Because files start without x, and the umask only takes permissions away" "Because x only exists for folders" "b" "New files start from rw-rw-rw- and the mask can only remove permissions, so you must add x yourself with chmod." || return 0   # quiz question 2
@@ -775,10 +818,11 @@ lesson_perm_umask() {                                                           
 
 lesson_perm_stat() {                                                            # lesson: stat
     lesson_intro "stat" "The stat command prints everything the system knows about a file, including its size, owner, group and permissions. With the -c option you choose exactly which details to print, which is handy for checking permissions in both letter and number form."   # overview
+    prepare_copy file2.txt copy.txt                                               # fresh copy for the chmod plus stat example
     run_example 1 "Plain stat gives a full report. Look for the Access line, which shows the permissions as an octal number and as letters, followed by the owner and group." "stat file2.txt" || return 0   # full report
     run_example 2 "The -c option takes a format. Here %A is the permissions in letters, %a is the octal number and %n is the file name, so you get one tidy line." "stat -c '%A %a %n' file2.txt" || return 0   # permissions letters and octal
     run_example 3 "Other format codes show who owns the file: %U is the owner name and %G is the group name." "stat -c '%U %G %n' file2.txt" || return 0   # owner and group
-    run_example 4 "Combine chmod and stat to see letters and number change together. This makes a copy, sets it to 640 and prints both forms." "cp file2.txt copy.txt && chmod 640 copy.txt && stat -c '%A %a %n' copy.txt" || return 0   # chmod then stat
+    run_example 4 "Combine chmod and stat to see the letters and the number change together. This sets copy.txt to 640 and prints both forms: rw-r----- and 640." "chmod 640 copy.txt && stat -c '%A %a %n' copy.txt" || return 0   # chmod then stat
     quiz_intro                                                                  # start the quick check
     quiz_question 1 "In the output of stat -c '%a' file, what does a result of 640 mean?" "Owner rw, group r, others nothing" "Owner r, group rw, others nothing" "Owner rwx, group r, others nothing" "a" "6 is rw for the owner, 4 is r for the group and 0 means no access for others." || return 0   # quiz question 1
     quiz_question 2 "Which stat format code prints the permissions as letters like -rw-r--r--?" "%a" "%U" "%A" "c" "%A prints the letter form, while %a is the octal number and %U is the owner name." || return 0   # quiz question 2

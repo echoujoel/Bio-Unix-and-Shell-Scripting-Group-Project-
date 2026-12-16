@@ -372,6 +372,15 @@ check_eq "help run: exit 0" "0" "$RC"                                           
 # SUMMARY                                                                         # section title
 # ------------------------------------------------------------------------------  # section banner
 
+printf '\n== 9. Bash basics screen ==\n'                                          # section heading
+new_run                                                                           # fresh sandbox
+run_tut "practice" "" "0" "" "q"                                                  # open the basics screen from the main menu, then quit
+assert "basics: screen is shown" grep -qF "Bash basics: read this first" "$OUTF"  # heading appears
+assert "basics: explains the && symbol" grep -qF "run the next command only if" "$OUTF"  # symbol table appears
+check_eq "basics: main menu shown again afterwards" "2" "$(grep -c 'Main menu: choose a topic' "$OUTF")"  # returned to the menu
+check_eq "basics: no Oops" "0" "$(count_in "Oops:" "$OUTF")"                      # no errors
+check_eq "basics run: exit 0" "0" "$RC"                                           # clean exit
+
 printf '\n== Summary: %d passed, %d failed ==\n' "$PASS_N" "$FAIL_N"               # final totals
 if [[ "$FAIL_N" -ne 0 ]]; then                                                    # at least one check failed
     exit 1                                                                        # signal failure to the caller
