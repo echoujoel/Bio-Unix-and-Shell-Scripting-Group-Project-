@@ -4,7 +4,7 @@
 
 `bash_tutorial.sh` is an interactive tutorial that teaches beginners the basics of the bash command line. It runs completely offline in a terminal. You pick a topic, pick a command, read a short explanation, type the exact command you are shown, and see its real output. The script was written for the group project of MSB7103 Bio-Unix and Shell Scripting (lecturer: Hakiimu Kawalya).
 
-## Group members
+## Group members (Group 10)
 
 | Name           | Student No.    | Registration No. | Email          |
 |----------------|----------------|------------------|----------------|
