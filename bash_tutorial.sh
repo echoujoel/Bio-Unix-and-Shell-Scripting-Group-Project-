@@ -738,6 +738,11 @@ lesson_perm_ls() {                                                              
     run_example 1 "The long format shows the permissions first. Read the line from the left: a dash means a normal file, then come three letters each for owner, group and others, followed by the owner and group names." "ls -l file2.txt" || return 0   # plain long listing
     run_example 2 "For a folder, a plain ls -l would list its contents. Adding the d option (-ld) shows the folder itself instead, and its first character will be d for directory." "ls -ld dir1" || return 0   # directory itself
     run_example 3 "Here we list both a file and a folder in one go. Compare their first characters and see how the folder usually has an x for owner, group and others." "ls -ld file2.txt dir2" || return 0   # compare file and folder
+    run_example 4 "Listing a folder shows the permissions of every item inside it, so you can check a whole folder at a glance. Here we look inside dir2." "ls -l dir2" || return 0   # permissions inside a folder
+    quiz_intro                                                                  # start the quick check
+    quiz_question 1 "A listing starts with -rwxr-x---. Who may run (execute) this file?" "Only the owner" "The owner and the group" "Everybody" "b" "The first dash means a normal file, then rwx is the owner, r-x the group (x = execute) and --- others, so owner and group can run it." || return 0   # quiz question 1
+    quiz_question 2 "What does the first character d in drwxr-xr-x tell you?" "The item is a directory (folder)" "The item is deleted" "The item is a data file" "a" "The first character gives the type: a dash is a normal file and d is a directory." || return 0   # quiz question 2
+    lesson_keypoints "Ten characters: type, then rwx for owner, group, others" "The first character is - for a file and d for a directory" "Use ls -ld to see a folder itself, not its contents"   # things to remember
     lesson_outro                                                                # close the lesson
 }                                                                               # end of lesson_perm_ls
 
@@ -746,8 +751,12 @@ lesson_perm_chmod() {                                                           
     run_example 1 "The symbolic form u=rw,go= gives the owner read and write, and gives the group and others nothing. The listing afterwards should show rw------- at the start." "cp file2.txt secret.txt && chmod u=rw,go= secret.txt && ls -l secret.txt" || return 0   # symbolic with =
     run_example 2 "Here the plus sign adds a permission. The letters g and o together add read-only access for the group and others, so you should see rw-r--r-- afterwards." "cp file2.txt secret.txt && chmod go+r secret.txt && ls -l secret.txt" || return 0   # symbolic with +
     run_example 3 "Octal notation does the same job with three digits. 7 means 4+2+1 (rwx) and 5 means 4+1 (r-x), so 755 gives the owner everything and the others read and execute." "cp file2.txt secret.txt && chmod 755 secret.txt && ls -l secret.txt" || return 0   # octal 755
-    run_example 4 "Now 600 means the owner may read and write (4+2) while the group and others get nothing (0). It is a common choice for private files." "cp file2.txt secret.txt && chmod 600 secret.txt && ls -l secret.txt" || return 0   # octal 600
+    run_example 4 "The minus sign removes a permission. Here we first make the copy readable for everybody with 644, then go-r takes read away from the group and others, leaving rw-------." "cp file2.txt secret.txt && chmod 644 secret.txt && chmod go-r secret.txt && ls -l secret.txt" || return 0   # remove with go-r
     run_example 5 "A script needs the execute permission before you can run it. This creates a one-line script, adds x for the owner with u+x, then runs it with ./ in front of its name." "printf 'echo hello\n' > hi.sh && chmod u+x hi.sh && ./hi.sh" || return 0   # make a script executable
+    quiz_intro                                                                  # start the quick check
+    quiz_question 1 "Which command gives rw-r--r-- as the permissions of a file?" "chmod 755 file" "chmod 644 file" "chmod 600 file" "b" "6 is 4+2 (rw), and 4 is r only, so 644 means owner rw, group r and others r." || return 0   # quiz question 1
+    quiz_question 2 "What does chmod go-w notes.txt do?" "Adds write permission for group and others" "Removes write permission from the owner" "Removes write permission from group and others" "c" "The letters g and o name group and others, and the minus sign takes the listed permission (w) away from them." || return 0   # quiz question 2
+    lesson_keypoints "Octal: r is 4, w is 2, x is 1, added up for owner, group, others" "Symbolic: who (u g o a), operator (+ - =), then the letters" "A script needs x before ./script will run"   # things to remember
     lesson_outro                                                                # close the lesson
 }                                                                               # end of lesson_perm_chmod
 
@@ -756,6 +765,11 @@ lesson_perm_umask() {                                                           
     run_example 1 "Typing umask alone prints your current mask as a number, often 0022 or 0002. Those digits are the permissions that will be removed from new files." "umask" || return 0   # show the mask
     run_example 2 "The -S option prints the same setting in readable letters, showing which permissions new files and folders may receive for user, group and other." "umask -S" || return 0   # symbolic umask
     run_example 3 "A umask only lasts inside the shell where you set it, so this is safe to try. With 077 a new file is private, which you should see as rw------- in the listing." "umask 077 && rm -f mine.txt && touch mine.txt && ls -l mine.txt" || return 0   # new file with strict mask
+    run_example 4 "With the usual 022 mask a new file is readable by everybody but writable only by you. This creates a file under that mask so you can compare it with the 077 result." "umask 022 && rm -f theirs.txt && touch theirs.txt && ls -l theirs.txt" || return 0   # new file with 022
+    quiz_intro                                                                  # start the quick check
+    quiz_question 1 "With a umask of 022, what happens to the permissions of new files?" "Group and others lose write permission" "Everybody loses read permission" "The owner loses write permission" "a" "The 2 in the group and others digits removes w, so a new file normally becomes rw-r--r--." || return 0   # quiz question 1
+    quiz_question 2 "Why does a new file not get the x permission automatically?" "Because umask adds x to every file" "Because files start without x, and the umask only takes permissions away" "Because x only exists for folders" "b" "New files start from rw-rw-rw- and the mask can only remove permissions, so you must add x yourself with chmod." || return 0   # quiz question 2
+    lesson_keypoints "The umask lists permissions that are taken away from new items" "umask 022 gives new files rw-r--r--" "umask -S shows the setting in letters"   # things to remember
     lesson_outro                                                                # close the lesson
 }                                                                               # end of lesson_perm_umask
 
@@ -764,6 +778,11 @@ lesson_perm_stat() {                                                            
     run_example 1 "Plain stat gives a full report. Look for the Access line, which shows the permissions as an octal number and as letters, followed by the owner and group." "stat file2.txt" || return 0   # full report
     run_example 2 "The -c option takes a format. Here %A is the permissions in letters, %a is the octal number and %n is the file name, so you get one tidy line." "stat -c '%A %a %n' file2.txt" || return 0   # permissions letters and octal
     run_example 3 "Other format codes show who owns the file: %U is the owner name and %G is the group name." "stat -c '%U %G %n' file2.txt" || return 0   # owner and group
+    run_example 4 "Combine chmod and stat to see letters and number change together. This makes a copy, sets it to 640 and prints both forms." "cp file2.txt copy.txt && chmod 640 copy.txt && stat -c '%A %a %n' copy.txt" || return 0   # chmod then stat
+    quiz_intro                                                                  # start the quick check
+    quiz_question 1 "In the output of stat -c '%a' file, what does a result of 640 mean?" "Owner rw, group r, others nothing" "Owner r, group rw, others nothing" "Owner rwx, group r, others nothing" "a" "6 is rw for the owner, 4 is r for the group and 0 means no access for others." || return 0   # quiz question 1
+    quiz_question 2 "Which stat format code prints the permissions as letters like -rw-r--r--?" "%a" "%U" "%A" "c" "%A prints the letter form, while %a is the octal number and %U is the owner name." || return 0   # quiz question 2
+    lesson_keypoints "stat -c lets you pick exactly which details to print" "%A is permission letters, %a is the octal number" "%U and %G show the owner and group names"   # things to remember
     lesson_outro                                                                # close the lesson
 }                                                                               # end of lesson_perm_stat
 
@@ -772,6 +791,11 @@ lesson_perm_id() {                                                              
     run_example 1 "Plain id prints your user number and name, your main group, and every group you are a member of." "id" || return 0   # full identity
     run_example 2 "With the -gn options, id prints just the name of your main group, which is the group given to files you create." "id -gn" || return 0   # group name only
     run_example 3 "The groups command lists the names of all groups you belong to. Any of them can be the group in the middle set of permission letters." "groups" || return 0   # list groups
+    run_example 4 "Using -un prints just your user name, the name that appears as owner when you create files." "id -un" || return 0   # user name only
+    quiz_intro                                                                  # start the quick check
+    quiz_question 1 "Which command prints only the name of your main group?" "id -gn" "id -un" "groups -a" "a" "In id, -g selects the main group and -n shows its name instead of a number, while -un would show the user name." || return 0   # quiz question 1
+    quiz_question 2 "Why is it useful to know your groups when reading permissions?" "Groups decide how fast files open" "Groups are only used for folders" "Groups decide the middle rwx set that may apply to you" "c" "If you are in a file's group, the group set of letters (the middle three) controls what you may do." || return 0   # quiz question 2
+    lesson_keypoints "id shows your user name and groups" "The group of a file is matched against the groups you belong to"   # things to remember
     lesson_outro                                                                # close the lesson
 }                                                                               # end of lesson_perm_id
 
