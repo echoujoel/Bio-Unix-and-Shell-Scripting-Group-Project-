@@ -438,6 +438,11 @@ lesson_fs_pwd() {                                                               
     run_example 1 "Type pwd on its own. The output is an absolute path: it starts with / and lists every folder from the root down to your practice folder." "pwd" || return 0  # plain form
     run_example 2 "Now move into dir2 and ask again. The && means run the second command only if the first one worked. Notice the path has grown by /dir2." "cd dir2 && pwd" || return 0  # cd then pwd
     run_example 3 "The -P option prints the true physical location, with any shortcut links (symlinks) resolved. Here it will normally match plain pwd." "pwd -P" || return 0  # flag example
+    run_example 4 "Jump to the root with cd / and ask again. The answer is just a single slash, because the root is the very top of the file system." "cd / && pwd" || return 0  # extra example
+    quiz_intro                                                                    # start the quick check
+    quiz_question 1 "Which kind of path does pwd print?" "A relative path from your home folder" "An absolute path that starts with /" "A path that starts with .." "b" "pwd always shows the full address from the root (/) down, which is what makes it an absolute path." || return 0  # quiz question 1
+    quiz_question 2 "After running cd dir2 && pwd, what changes in the output compared with plain pwd?" "The path becomes shorter" "pwd prints only the word dir2" "The path ends with /dir2" "c" "cd moved you one level down, so the full path simply grows by /dir2 at the end." || return 0  # quiz question 2
+    lesson_keypoints "pwd prints your current working directory as an absolute path" "An absolute path always starts at the root (/)"  # what to remember
     lesson_outro                                                                  # closing message
 }                                                                                 # end of lesson_fs_pwd
 
@@ -448,6 +453,10 @@ lesson_fs_ls() {                                                                
     run_example 3 "Files whose names start with a dot are hidden. Add -a to show all of them, including the special entries . (here) and .. (the parent folder)." "ls -a" || return 0  # hidden files
     run_example 4 "You can give ls a relative path. This lists what is inside dir2 without moving there, and -1 prints one name per line." "ls -1 dir2" || return 0  # relative path
     run_example 5 "An absolute path works from anywhere. Here you peek at the root directory / and see top-level folders such as bin, etc and home." "ls /" || return 0  # absolute path
+    quiz_intro                                                                    # start the quick check
+    quiz_question 1 "In ls -a output, what do the entries . and .. stand for?" "Here (this folder) and the parent folder" "Two hidden files you created" "The home folder and the root folder" "a" ". means the current folder and .. means the folder above it. ls -a reveals them along with any hidden names." || return 0  # quiz question 1
+    quiz_question 2 "In ls -l output, a line starting with d means what?" "The item is a deleted file" "The item is a hidden file" "The item is a folder" "c" "The first character shows the type: d is a directory (folder) and - is a regular file." || return 0  # quiz question 2
+    lesson_keypoints "ls -a also shows hidden names that start with a dot" "In ls -l a leading d marks a folder, - marks a file" "ls takes a path, so you can look elsewhere without cd"  # what to remember
     lesson_outro                                                                  # closing message
 }                                                                                 # end of lesson_fs_ls
 
@@ -458,6 +467,10 @@ lesson_fs_cd() {                                                                
     run_example 3 "The tilde ~ is a shortcut for your home directory, wherever you currently are." "cd ~ && pwd" || return 0  # home shortcut
     run_example 4 "An absolute path starts with / and works from any folder. After jumping to the root, ls -1 lists its top-level folders (head keeps the first five)." "cd / && ls -1 | head -5" || return 0  # absolute path with flag
     run_example 5 "Move into dir2 and list it in long format to see the file inside." "cd dir2 && ls -l" || return 0  # cd with ls flag
+    quiz_intro                                                                    # start the quick check
+    quiz_question 1 "You are in the practice folder. What does cd .. do?" "Moves you to your home folder" "Moves you one level up to the parent folder" "Stays in the same folder" "b" "Two dots always mean the parent directory, so cd .. climbs up exactly one level." || return 0  # quiz question 1
+    quiz_question 2 "Which of these is an absolute path?" "dir1/dir2" "../dir1" "/home/user" "c" "An absolute path begins with / and works from anywhere. The others depend on where you currently are." || return 0  # quiz question 2
+    lesson_keypoints "cd .. goes up one level, cd ~ goes home, cd - returns to the last folder" "Absolute paths start with /, relative paths start from where you are"  # what to remember
     lesson_outro                                                                  # closing message
 }                                                                                 # end of lesson_fs_cd
 
@@ -468,6 +481,10 @@ lesson_fs_find() {                                                              
     run_example 3 "-type d keeps only directories (folders). Use -type f instead to see only regular files." "find . -type d" || return 0  # type test
     run_example 4 "-iname ignores upper and lower case, so FILE2 still matches file2.txt." "find . -iname 'FILE2*'" || return 0  # case-insensitive
     run_example 5 "-empty finds files or folders with nothing in them. You should see file1.txt and dir1." "find . -empty" || return 0  # empty test
+    quiz_intro                                                                    # start the quick check
+    quiz_question 1 "What does find . -type d print?" "Only the folders at or below the current folder" "Only the files that were deleted" "Every file ending in .d" "a" "-type d keeps only directories. The starting point . itself is listed too, because it is a folder." || return 0  # quiz question 1
+    quiz_question 2 "Why is the pattern quoted in find . -name '*.txt'?" "Quotes make find faster" "So the shell passes the * to find instead of expanding it first" "Quotes make the search case-insensitive" "b" "Without quotes the shell may expand the * itself. Quoting lets find do the matching in every folder." || return 0  # quiz question 2
+    lesson_keypoints "find starts at a folder and searches everything below it" "-name matches names, -iname ignores case, -type d or f picks the kind"  # what to remember
     lesson_outro                                                                  # closing message
 }                                                                                 # end of lesson_fs_find
 
@@ -476,6 +493,11 @@ lesson_fs_realpath() {                                                          
     run_example 1 "Give it a relative path. It prints the absolute path, starting from / and ending in file2.txt." "realpath file2.txt" || return 0  # relative to absolute
     run_example 2 "Going into dir1 and back out with .. cancels out, so the result is just your practice folder as an absolute path." "realpath dir1/.." || return 0  # dotdot cleaned
     run_example 3 "The -e option makes realpath complain if the path does not exist, which doubles as a quick existence check." "realpath -e dir2/file3.txt" || return 0  # flag example
+    run_example 4 "Dots in the middle of a path are tidied away too. A single . means here, so this still ends in file3.txt inside your practice folder." "realpath ./dir1/../file3.txt" || return 0  # extra example
+    quiz_intro                                                                    # start the quick check
+    quiz_question 1 "What does realpath turn a relative path into?" "A hidden path" "A shorter relative path" "A full absolute path" "c" "It resolves . and .. and prints the complete path starting from the root (/)." || return 0  # quiz question 1
+    quiz_question 2 "What does realpath dir1/.. print?" "The practice folder as an absolute path" "The word dir1" "An error because .. is not allowed" "a" "Going into dir1 and back up with .. cancels out, leaving the folder you started in." || return 0  # quiz question 2
+    lesson_keypoints "realpath prints the absolute form of any path" "It cleans up . and .. so you see where a path really points"  # what to remember
     lesson_outro                                                                  # closing message
 }                                                                                 # end of lesson_fs_realpath
 
