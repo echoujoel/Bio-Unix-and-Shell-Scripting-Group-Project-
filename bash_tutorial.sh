@@ -6,7 +6,7 @@
 # Group    : Group 10                                                             # our group number
 # ------------------------------------------------------------------------------  # separator before member list
 # Group 10 members:                                                               # member details section
-#   1. Name: Echou Joel  Student No: 2600723457  Reg No: 2026/HD07/23457U  Email: echoujoel562@gmail.com  # member 1 details
+#   1. Name: Echou Joel  Student No: 2600723457  Reg No: 2026/HD07/23457U  Email: <MEMBER 1 EMAIL>  # member 1 details
 #   2. Name: Torach Calvin Richie  Student No: 2600723501  Reg No: 2026/HD07/23501U  Email: tora4cr@gmail.com  # member 2 details
 #   3. Name: Barasa Polly  Student No: 2600723454  Reg No: 2026/HD07/23454U  Email: barasapolly@gmail.com  # member 3 details
 # ------------------------------------------------------------------------------  # separator before usage
@@ -20,6 +20,9 @@
 
 WORKDIR=""                                                                        # absolute path of the learner's practice folder (set during setup)
 COMMAND_TIMEOUT=15                                                                # seconds a practice command may run before it is stopped
+declare -A LESSON_DONE=()                                                         # remembers which lessons the learner has finished (key = lesson function name)
+QUIZ_RIGHT=0                                                                      # number of quiz questions answered correctly so far
+QUIZ_TOTAL=0                                                                      # number of quiz questions answered so far
 
 if [[ -t 1 ]]; then                                                               # only use colours when printing to a real terminal
     C_RESET=$'\e[0m'                                                              # code that switches colours off again
@@ -91,6 +94,7 @@ error_msg() {                                                                   
 
 quit_tutorial() {                                                                 # says goodbye and ends the script cleanly
     printf '\n'                                                                   # blank line for spacing
+    show_progress                                                                 # print lessons finished and quiz score before leaving
     success_msg "Thanks for practising! Your files are still in: ${WORKDIR:-$PWD}"  # remind learner where their files are
     success_msg "Goodbye and happy scripting."                                    # farewell line
     exit 0                                                                        # leave with a success status
@@ -270,10 +274,77 @@ lesson_intro() {                                                                
 }                                                                                 # end of lesson_intro
 
 lesson_outro() {                                                                  # closes a command lesson
+    LESSON_DONE["${FUNCNAME[1]}"]=1                                               # FUNCNAME[1] is the lesson that called us; mark it finished
     printf '\n'                                                                   # spacing
     success_msg "Lesson complete. Returning to the command menu."                 # tell the learner where they go next
     pause_for_enter                                                               # let them read the output first
 }                                                                                 # end of lesson_outro
+
+show_progress() {                                                                 # prints how many lessons are finished and the quiz score
+    local total                                                                   # number of lessons that exist in the script
+    total="$(compgen -A function lesson_ | grep -c -v -E '^lesson_(intro|outro|keypoints)$')"  # count lesson_<prefix>_<cmd> functions, ignoring the helpers
+    info "Progress: ${#LESSON_DONE[@]} of $total lessons finished | Quiz score: $QUIZ_RIGHT out of $QUIZ_TOTAL"  # one summary line
+}                                                                                 # end of show_progress
+
+show_help() {                                                                     # explains how to use the tutorial
+    banner "How this tutorial works"                                              # heading
+    info "1. Pick a topic from the main menu, then pick a command to learn."      # step 1
+    info "2. Each lesson starts with a short overview, then walks you through several examples."  # step 2
+    info "3. For every example, read the explanation, type the command exactly as shown and press Enter. You will see the real output."  # step 3
+    info "4. After the examples, a quick check asks a few questions. Type a, b or c. The right answer and the reason are shown after you reply."  # step 4
+    info "5. Each lesson ends with key points to remember. Finished lessons are marked [done] in the menu."  # step 5
+    hint_msg "Inside an example you can type: hint, skip, back or quit. In menus: a number, b (back) or q (quit)."  # control words
+    pause_for_enter                                                               # let the learner read before the menu appears
+}                                                                                 # end of show_help
+
+quiz_intro() {                                                                    # announces the quick check at the end of a lesson
+    printf '\n%sQuick check%s\n' "$C_BOLD" "$C_RESET"                             # section heading
+    info "Answer each question with a, b or c. The answer is revealed after you reply."  # instructions
+}                                                                                 # end of quiz_intro
+
+quiz_question() {                                                                 # asks one multiple-choice question; $1 = number, $2 = question, $3-$5 = choices a-c, $6 = correct letter, $7 = reason
+    local number="$1" question="$2" opt_a="$3" opt_b="$4" opt_c="$5" correct="$6" why="$7"  # name the arguments
+    local answer="" correct_text=""                                               # learner answer and text of the right choice
+    printf '\n%sQuestion %s:%s ' "$C_BOLD" "$number" "$C_RESET"                   # question label
+    info "$question"                                                              # the question itself
+    printf '   a) %s\n   b) %s\n   c) %s\n' "$opt_a" "$opt_b" "$opt_c"            # the three choices
+    while true; do                                                                # keep asking until a valid answer arrives
+        read_input "Your answer (a, b or c): " answer                             # read the answer
+        answer="$(squeeze_spaces "$answer")"                                      # ignore stray spaces
+        answer="${answer,,}"                                                      # accept capital letters too
+        case "$answer" in                                                         # check the answer
+            a|b|c) break ;;                                                       # a real answer: leave the loop
+            skip) hint_msg "Skipped. The answer was ($correct)."; return 0 ;;     # skip but still reveal the answer
+            back) return 1 ;;                                                     # leave the lesson
+            quit|exit|q) quit_tutorial ;;                                         # leave the tutorial
+            "") error_msg "You did not type an answer. Please type a, b or c." ;; # empty input
+            *) error_msg "'$answer' is not one of the choices. Please type a, b or c." ;;  # anything else
+        esac                                                                      # end of answer check
+    done                                                                          # end of input loop
+    case "$correct" in                                                            # look up the text of the right choice
+        a) correct_text="$opt_a" ;;                                               # choice a
+        b) correct_text="$opt_b" ;;                                               # choice b
+        *) correct_text="$opt_c" ;;                                               # choice c
+    esac                                                                          # end of lookup
+    QUIZ_TOTAL=$((QUIZ_TOTAL + 1))                                                # count this question
+    if [[ "$answer" == "$correct" ]]; then                                        # the learner was right
+        QUIZ_RIGHT=$((QUIZ_RIGHT + 1))                                            # add a point
+        success_msg "Correct!"                                                    # praise
+    else                                                                          # the learner was wrong
+        hint_msg "Not quite. You chose ($answer)."                                # gentle feedback
+    fi                                                                            # end of marking
+    info "Answer: ($correct) $correct_text"                                       # reveal the right answer
+    info "Why: $why"                                                              # explain the reason
+    return 0                                                                      # question finished
+}                                                                                 # end of quiz_question
+
+lesson_keypoints() {                                                              # prints a short list of things to remember; each argument is one point
+    local point                                                                   # loop variable
+    printf '\n%sKey points to remember%s\n' "$C_BOLD" "$C_RESET"                  # section heading
+    for point in "$@"; do                                                         # walk through the points
+        printf '  - %s\n' "$point" | fold -s -w 78                                # print one bullet, wrapped
+    done                                                                          # end of loop
+}                                                                                 # end of lesson_keypoints
 
 # ------------------------------------------------------------------------------  # section banner
 # SECTION 6: MENUS                                                                # section title
@@ -286,7 +357,7 @@ command_menu() {                                                                
     local -a entries=("$@")                                                       # store the menu entries in an array
     local count="${#entries[@]}"                                                  # how many commands this topic offers
     local choice=""                                                               # the learner's menu choice
-    local i name desc func                                                        # loop index, command name, description, function name
+    local i name desc func mark                                                   # loop index, command name, description, function name, [done] marker
     while true; do                                                                # show the menu until the learner goes back or quits
         create_example_files                                                      # silently restore any example file a lesson removed
         banner "Topic: $title"                                                    # topic heading
@@ -294,7 +365,9 @@ command_menu() {                                                                
         for i in "${!entries[@]}"; do                                             # walk through every menu entry
             name="${entries[$i]%%|*}"                                             # text before the | is the command name
             desc="${entries[$i]#*|}"                                              # text after the | is its description
-            printf '  %2d) %-9s - %s\n' "$((i + 1))" "$name" "$desc"              # print a numbered menu line
+            mark=""                                                               # no tick unless the lesson is finished
+            if [[ -n "${LESSON_DONE["lesson_${prefix}_${name}"]:-}" ]]; then mark="  [done]"; fi  # tick finished lessons
+            printf '  %2d) %-9s - %s%s\n' "$((i + 1))" "$name" "$desc" "$mark"    # print a numbered menu line
         done                                                                      # end of menu loop
         printf '   b) Back to the topic menu\n   q) Quit the tutorial\n'          # navigation choices
         read_input "Type a number from 1 to $count, or b / q: " choice            # ask for a choice
@@ -323,21 +396,24 @@ main_menu() {                                                                   
     while true; do                                                                # loop until the learner quits
         banner "Main menu: choose a topic"                                        # heading
         info "Your practice folder is: $WORKDIR"                                  # remind them where commands run
+        show_progress                                                             # show lessons finished and quiz score
         printf '  1) The Linux file system and file paths\n'                      # topic A
         printf '  2) Manipulating files and directories\n'                        # topic B
         printf '  3) Text processing\n'                                           # topic C
         printf '  4) File permissions\n'                                          # topic D
+        printf '  h) How this tutorial works\n'                                   # help option
         printf '  q) Quit the tutorial\n'                                         # quit option
-        read_input "Type 1, 2, 3 or 4 to pick a topic, or q to quit: " choice     # ask for a topic
+        read_input "Type 1, 2, 3 or 4 to pick a topic, h for help, or q to quit: " choice  # ask for a topic
         choice="$(squeeze_spaces "$choice")"                                      # ignore stray spaces
         case "$choice" in                                                         # act on the choice
             1) topic_filesystem ;;                                                # open topic A
             2) topic_manipulation ;;                                              # open topic B
             3) topic_text ;;                                                      # open topic C
             4) topic_permissions ;;                                               # open topic D
+            h|H|help) show_help ;;                                                # explain how the tutorial works
             q|Q|quit|exit) quit_tutorial ;;                                       # leave the tutorial
-            "") error_msg "You did not choose anything. Please type 1, 2, 3, 4 or q." ;;  # empty input
-            *) error_msg "'$choice' is not a valid choice. Please type 1, 2, 3, 4 or q." ;;  # anything else
+            "") error_msg "You did not choose anything. Please type 1, 2, 3, 4, h or q." ;;  # empty input
+            *) error_msg "'$choice' is not a valid choice. Please type 1, 2, 3, 4, h or q." ;;  # anything else
         esac                                                                      # end of topic dispatch
     done                                                                          # end of main menu loop
 }                                                                                 # end of main_menu
@@ -614,4 +690,5 @@ lesson_perm_id() {                                                              
 
 trap 'printf "\n"; quit_tutorial' INT                                             # Ctrl+C ends the tutorial politely instead of crashing
 setup_workdir                                                                     # steps 1 and 2: practice folder and example files
+show_help                                                                         # explain how the tutorial works before the first menu
 main_menu                                                                         # steps 3 to 6: menus and lessons
